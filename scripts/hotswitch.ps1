@@ -85,7 +85,9 @@ $Config   = Join-Path $Data 'config.json'
 $Cookies  = Join-Path $Data 'Network\Cookies'
 $AppId    = 'Claude_pzs8sxrjxfjjc!Claude'           # Microsoft Store / MSIX install
 $Classic  = Join-Path $env:LOCALAPPDATA 'AnthropicClaude\claude.exe'   # classic installer
-$AuthKeys = @('oauth:tokenCache', 'oauth:tokenCacheV2', 'lastKnownAccountUuid')
+# the login, plus the account's organization: left behind on a switch, the new account would run
+# with the old account's organization (sessions end up filed under the wrong one)
+$AuthKeys = @('oauth:tokenCache', 'oauth:tokenCacheV2', 'lastKnownAccountUuid', 'lastActiveOrgUuid')
 $Utf8     = New-Object Text.UTF8Encoding $false
 $Mutating = @('save', 'new', 'use', 'transfer')
 
@@ -251,6 +253,59 @@ function Undo-Snapshot {
   elseif (Test-Path $Cookies) { Remove-Item $Cookies -Force }
   Log 'Login restored to how it was before the switch.'
 }
+# "Transfer this session": the app's own resume link imports a session into the other account as a
+# bare CLI transcript, without the session's desktop state (task list, prompt additions, effort,
+# star, shell folders ...). So, while Claude is closed, put the session's full local entry into the
+# target account first - the resume link then opens it as it is. Fields that belong to an account
+# (Remote Control, connectors, the tool snapshot) are not carried: the target's own are kept or
+# the app makes them anew.
+$AccountBoundFields = @('bridgeSessionIds', 'pinCopyId', 'remoteMcpServersConfig', 'enabledMcpTools', 'toolSurfaceSnapshot', 'remoteControlAutoEligible', 'surfaceNoticeUuid')
+function Get-OrgOf($authFile) {
+  if (-not (Test-Path $authFile)) { return '' }
+  if ([IO.File]::ReadAllText($authFile) -match '"lastActiveOrgUuid"\s*:\s*"([0-9a-fA-F-]{36})"') { return $Matches[1].ToLower() }
+  ''
+}
+function Find-SessionEntries($accountDir, $cliId) {
+  @(if (Test-Path $accountDir) {
+      Get-ChildItem $accountDir -Recurse -Filter 'local_*.json' -ErrorAction SilentlyContinue | Where-Object {
+        $t = [IO.File]::ReadAllText($_.FullName)
+        $t -match ('"cliSessionId"\s*:\s*"' + [regex]::Escape($cliId) + '"')
+      } | Sort-Object LastWriteTime -Descending
+    })
+}
+function Copy-SessionEntry($cliId, $fromUuid, $toUuid, $toOrg) {
+  $sessions = Join-Path $Data 'claude-code-sessions'
+  $src = @(Find-SessionEntries (Join-Path $sessions $fromUuid) $cliId) | Select-Object -First 1
+  if (-not $src) { Log 'Session entry not found in the current account - the resume link imports it bare.'; return }
+  $toDir = Join-Path $sessions $toUuid
+  $existing = @(Find-SessionEntries $toDir $cliId)
+  # the target's organization folder: its saved organization, else where this session already is,
+  # else its most recently used folder that is not the source's organization
+  $org = $toOrg
+  if (-not $org -and $existing.Count) { $org = $existing[0].Directory.Name }
+  if (-not $org -and (Test-Path $toDir)) {
+    $org = Get-ChildItem $toDir -Directory | Where-Object { $_.Name -ne $src.Directory.Name } |
+      Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty Name
+  }
+  if (-not $org) { Log 'Organization of the target account unknown - the resume link imports the session bare.'; return }
+
+  $node = Read-JsonFile $src.FullName
+  foreach ($k in $AccountBoundFields) { [void]$node.Remove($k) }
+  if ($existing.Count) {
+    # keep what the target account already set for this session
+    $old = Read-JsonFile $existing[0].FullName
+    foreach ($k in $AccountBoundFields) { if ($old.ContainsKey($k)) { $node[$k] = $old[$k].DeepClone() } }
+  }
+  $node['isArchived'] = $false
+  $dstDir = Join-Path $toDir $org
+  New-Item -ItemType Directory -Force $dstDir | Out-Null
+  $dst = Join-Path $dstDir $src.Name
+  Write-JsonFile $dst $node
+  # bare imports of this session in the target account would show up twice: the full entry replaces them
+  foreach ($e in $existing) { if ($e.FullName -ne $dst) { Remove-Item $e.FullName -Force } }
+  Log "Session entry carried to the target account ($org\$($src.Name))."
+}
+
 function Backup-Once {
   # one copy of the very first login, kept for good
   $b = Join-Path $Root 'backup-original'
@@ -464,6 +519,13 @@ try {
         # keep the signed-in login (with its freshly refreshed tokens) under its own account
         $a = Name-For-Current
         if ($a -ne $Name) { Save-Profile $a; Log "'$a' saved." }
+      }
+      if ($act -eq 'transfer') {
+        # while the source login is still in place: carry the session's full entry over. A failure here
+        # never stops the switch - the resume link still brings the session along, only bare.
+        $targetAuth = Join-Path $Profiles "$Name\auth.json"
+        try { Copy-SessionEntry $cliId (Get-Uuid $Config) (Get-Uuid $targetAuth) (Get-OrgOf $targetAuth) }
+        catch { Log "Session entry not carried: $($_.Exception.Message)" }
       }
       Restore-Profile $Name
       Set-Content $ActiveF $Name -NoNewline

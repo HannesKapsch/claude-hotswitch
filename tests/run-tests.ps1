@@ -7,6 +7,7 @@ $T   = Join-Path ([IO.Path]::GetTempPath()) "hotswitch-tests-$PID"
 $env:HOTSWITCH_TEST = $T
 $dot = [char]0x00B7
 $U = @{ A = 'aaaaaaaa-0000-4000-8000-000000000001'; B = 'bbbbbbbb-0000-4000-8000-000000000002'; C = 'cccccccc-0000-4000-8000-000000000003' }
+$O = @{ A = 'a0a0a0a0-0000-4000-8000-00000000000a'; B = 'b0b0b0b0-0000-4000-8000-00000000000b'; C = 'c0c0c0c0-0000-4000-8000-00000000000c' }
 $script:fail = 0; $script:pass = 0
 
 function Reset {
@@ -22,6 +23,7 @@ function Login($who) {
   "oauth:tokenCache": "tc-$who",
   "oauth:tokenCacheV2": "tc2-$who",
   "lastKnownAccountUuid": "$($U[$who])",
+  "lastActiveOrgUuid": "$($O[$who])",
   "windowSizeWasSignedIn": true
 }
 "@
@@ -185,7 +187,30 @@ Check 'set: unknown phase refused'           ($code -eq 1)
 Run5 carry begin '..\evil' account2
 Check 'begin: bad session id refused'        ($code -eq 1)
 
-Write-Host '12. the log stays small'
+Write-Host '12. transfer carries the full session entry and the organization'
+Reset; Login A; Who Alex; Run new; Login B; Who Sam; Run use account1   # account1=A (signed in), account2=B
+Check 'org of A back in config'              ((Cfg).lastActiveOrgUuid -eq $O.A)
+$cli = 'cccccccc-dddd-4eee-8fff-000000000001'
+$srcDir = Join-Path $T "data\claude-code-sessions\$($U.A)\$($O.A)"; New-Item -ItemType Directory -Force $srcDir | Out-Null
+$srcEntry = [ordered]@{ sessionId = 'local_src'; cliSessionId = $cli; title = 'Work'; effort = 'high'; turnBoxDeclared = $true; turnBoxMounted = $true; isStarred = $true; bridgeSessionIds = @('br-A'); promptAppendSnapshot = @{ append = 'desktop rules' }; isArchived = $false }
+[IO.File]::WriteAllText((Join-Path $srcDir 'local_src.json'), ($srcEntry | ConvertTo-Json -Depth 5))
+$dstDir = Join-Path $T "data\claude-code-sessions\$($U.B)\$($O.B)"; New-Item -ItemType Directory -Force $dstDir | Out-Null
+$bare = [ordered]@{ sessionId = "local_$cli"; cliSessionId = $cli; fromCliTranscript = $true; bridgeSessionIds = @('br-B'); promptAppendSnapshot = @{ append = '' } }
+[IO.File]::WriteAllText((Join-Path $dstDir "local_$cli.json"), ($bare | ConvertTo-Json -Depth 5))
+Run transfer account2 $cli
+$carried = Join-Path $dstDir 'local_src.json'
+Check 'full entry now in the target account' (Test-Path $carried)
+$ce = if (Test-Path $carried) { Get-Content $carried -Raw | ConvertFrom-Json } else { $null }
+Check 'desktop state kept (task list, effort)' ($ce.turnBoxDeclared -eq $true -and $ce.effort -eq 'high' -and $ce.promptAppendSnapshot.append -eq 'desktop rules')
+Check 'target Remote Control link kept'      (@($ce.bridgeSessionIds) -contains 'br-B' -and -not (@($ce.bridgeSessionIds) -contains 'br-A'))
+Check 'bare import replaced'                 (-not (Test-Path (Join-Path $dstDir "local_$cli.json")))
+Check 'source entry untouched'               (Test-Path (Join-Path $srcDir 'local_src.json'))
+Check 'switched, org of B in config'         ((Login-Now) -eq 'tc2-B' -and (Cfg).lastActiveOrgUuid -eq $O.B)
+Check 'opens the resume link'                ($out -match "claude://resume\?session=$cli")
+Run transfer account1 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
+Check 'unknown session: switch still works'  ($code -eq 0 -and (Login-Now) -eq 'tc2-A')
+
+Write-Host '13. the log stays small'
 Reset; Login A; Who Alex
 [IO.File]::WriteAllLines("$T\state\hotswitch.log", [string[]](1..20000 | ForEach-Object { "line $_ xxxxxxxxxxxxxxxxxxxx" }))
 Run new

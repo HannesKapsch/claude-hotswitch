@@ -87,6 +87,8 @@ Sessions are shared between accounts: the transcript lives in `~/.claude/project
 3. After the switch, signed in to the new account, it publishes them again, sends the files again, and adds a note with *old link → new link* to the chat so Claude uses the new ones.
 4. A ledger per session remembers which account already has a copy: going back and forth never duplicates anything.
 
+**The session's desktop state comes along too.** The app's own resume link would import the session into the other account as a bare CLI transcript – without its task list, the desktop app's prompt additions, effort, star and the like. So, while Claude is closed, `hotswitch.ps1` copies the session's full local entry (`claude-code-sessions\<account>\<organization>\local_*.json`) into the target account, minus the fields that belong to an account (Remote Control, connectors), and the resume link then opens it as it was. The login swap also carries the account's organization (`lastActiveOrgUuid`), so sessions are filed under the right one.
+
 ## Limits
 
 - **Windows only.** Tested with the Microsoft Store version of Claude Desktop; the classic installer is supported but less tested.
@@ -112,7 +114,7 @@ Add `-RemoveSavedLogins` to also delete `%USERPROFILE%\.claude-hotswitch` (and t
 pwsh -NoProfile -File tests/run-tests.ps1
 ```
 
-53 checks on fake data (dummy tokens, a fake `config.json`, a fake transcript): switching, signing in by hand, unsaved accounts with equal names, broken saved logins, rollback after a failure mid-switch, the run lock, transfers, deleting, labels, an empty start, the carry-over scan and its steps, log size. The plugin itself is `hooks/register.tsx`; texts are in `i18n/` (English source `en.json`, all languages `all.json`, embedded between `BEGIN STRINGS` / `END STRINGS`).
+62 checks on fake data (dummy tokens, a fake `config.json`, a fake transcript and session entries): switching, signing in by hand, unsaved accounts with equal names, broken saved logins, rollback after a failure mid-switch, the run lock, transfers, deleting, labels, an empty start, the carry-over scan and its steps, carrying the session entry and the organization, log size. The plugin itself is `hooks/register.tsx`; texts are in `i18n/` (English source `en.json`, all languages `all.json`, embedded between `BEGIN STRINGS` / `END STRINGS`).
 
 ## Keywords
 
