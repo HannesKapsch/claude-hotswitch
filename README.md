@@ -15,7 +15,7 @@ Like the account switcher in the Claude iPhone/iPad app, but for **Claude Deskto
 | | |
 |---|---|
 | **Switch accounts** | One click on another account: Claude Desktop restarts for a moment, signed in to that account. |
-| **Transfer this session** | Switches *and* opens the current Claude Code session in the other account – the whole chat, tool calls and context, via the app's own `claude://resume` link. |
+| **Transfer this session** | Switches *and* opens the current Claude Code session in the other account – the whole chat, tool calls and context, via the app's own `claude://resume` link. **Artifacts and sent files come along:** the ones this session published are saved before the switch and published again in the new account, files Claude sent are sent again, and the chat gets a note with the new links. |
 | **Add account** | Signs out once so you can sign in to the next account (Google, e-mail link, …). It is saved automatically on the next switch. |
 | **Remove** | ✕ next to an account, with a confirmation. The signed-in account cannot be removed. |
 | **Your language, your theme** | Texts in 17 languages (follows Claude's language setting); colors follow light/dark mode. |
@@ -80,6 +80,13 @@ Hotswitch saves exactly those login parts per account (in `%USERPROFILE%\.claude
 
 Sessions are shared between accounts: the transcript lives in `~/.claude/projects/…/<session-id>.jsonl`; a transfer only makes the other account's sidebar import it.
 
+**Carrying artifacts and files over.** Artifacts are private to the account that published them, and files Claude sent are uploaded under that account – the other account cannot open either. Nothing of one account is ever read with the other's login. Instead, on *Transfer this session*:
+
+1. `hotswitch.ps1 carry scan` finds the artifacts this session **published or edited** (not ones it only opened or listed) and the files it sent.
+2. The plugin reads those artifacts through the signed-in account's own artifacts connection (no model turn, so it works even when that account's usage limit is reached; artifacts the account does not own are skipped) and saves them in `%USERPROFILE%\.claude-hotswitch\carry\<session-id>`.
+3. After the switch, signed in to the new account, it publishes them again, sends the files again, and adds a note with *old link → new link* to the chat so Claude uses the new ones.
+4. A ledger per session remembers which account already has a copy: going back and forth never duplicates anything.
+
 ## Limits
 
 - **Windows only.** Tested with the Microsoft Store version of Claude Desktop; the classic installer is supported but less tested.
@@ -87,6 +94,8 @@ Sessions are shared between accounts: the transcript lives in `~/.claude/project
 - The **Accounts** button lives in the prompt footer, which gives plugins an 18 px line – so it is small. The app's own account menu cannot be extended by plugins.
 - The button appears in a **Code session after its first message**, not on the empty start screen.
 - Normal claude.ai chats are not Claude Code sessions and cannot be transferred.
+- **Remote Control history stays with the old account:** after a transfer, other devices show only the messages from then on (Claude's own safeguard between accounts).
+- Carried-over artifacts get **new links** in the new account; multi-file artifacts (own CSS/JS/image files) are not carried over yet – the note in the chat lists them.
 - Built on undocumented internals of Claude Desktop: an update can break it. Please open an issue.
 
 ## Uninstall
@@ -103,7 +112,7 @@ Add `-RemoveSavedLogins` to also delete `%USERPROFILE%\.claude-hotswitch` (and t
 pwsh -NoProfile -File tests/run-tests.ps1
 ```
 
-38 checks on fake data (dummy tokens, a fake `config.json`): switching, signing in by hand, unsaved accounts with equal names, broken saved logins, rollback after a failure mid-switch, the run lock, transfers, deleting, labels, an empty start, log size. The plugin itself is `hooks/register.tsx`; texts are in `i18n/` (English source `en.json`, all languages `all.json`, embedded between `BEGIN STRINGS` / `END STRINGS`).
+53 checks on fake data (dummy tokens, a fake `config.json`, a fake transcript): switching, signing in by hand, unsaved accounts with equal names, broken saved logins, rollback after a failure mid-switch, the run lock, transfers, deleting, labels, an empty start, the carry-over scan and its steps, log size. The plugin itself is `hooks/register.tsx`; texts are in `i18n/` (English source `en.json`, all languages `all.json`, embedded between `BEGIN STRINGS` / `END STRINGS`).
 
 ## Keywords
 

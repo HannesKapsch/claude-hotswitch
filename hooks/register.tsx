@@ -54,7 +54,11 @@ const STRINGS = {
     "removeAsk": "Remove “{name}” from this list? To add it again you sign in once more.",
     "removeYes": "Remove",
     "cancel": "Cancel",
-    "removed": "“{name}” removed."
+    "removed": "“{name}” removed.",
+    "exporting": "Saving {n} artifacts and files of this session for the other account …",
+    "importing": "Restoring artifacts and files from the other account …",
+    "restored": "Restored {a} artifacts and {f} files from the other account – the new links are noted in the chat.",
+    "resentCaption": "Sent again after moving this session from the other account"
   },
   "de": {
     "title": "Konten",
@@ -87,7 +91,11 @@ const STRINGS = {
     "removeAsk": "„{name}“ aus dieser Liste entfernen? Um es wieder hinzuzufügen, meldest du dich noch einmal an.",
     "removeYes": "Entfernen",
     "cancel": "Abbrechen",
-    "removed": "„{name}“ entfernt."
+    "removed": "„{name}“ entfernt.",
+    "exporting": "{n} Artefakte und Dateien dieser Sitzung werden für das andere Konto gespeichert …",
+    "importing": "Artefakte und Dateien aus dem anderen Konto werden wiederhergestellt …",
+    "restored": "{a} Artefakte und {f} Dateien aus dem anderen Konto wiederhergestellt – die neuen Links stehen im Chat.",
+    "resentCaption": "Nach dem Verschieben dieser Sitzung aus dem anderen Konto erneut gesendet"
   },
   "fr": {
     "title": "Comptes",
@@ -120,7 +128,11 @@ const STRINGS = {
     "removeAsk": "Retirer « {name} » de cette liste ? Pour l'ajouter à nouveau, il faudra vous reconnecter.",
     "removeYes": "Retirer",
     "cancel": "Annuler",
-    "removed": "« {name} » retiré."
+    "removed": "« {name} » retiré.",
+    "exporting": "Enregistrement de {n} artefacts et fichiers de cette session pour l'autre compte …",
+    "importing": "Restauration des artefacts et fichiers de l'autre compte …",
+    "restored": "{a} artefacts et {f} fichiers restaurés depuis l'autre compte – les nouveaux liens sont indiqués dans la conversation.",
+    "resentCaption": "Renvoyé après le transfert de cette session depuis l'autre compte"
   },
   "es": {
     "title": "Cuentas",
@@ -153,7 +165,11 @@ const STRINGS = {
     "removeAsk": "¿Quitar «{name}» de esta lista? Para volver a añadirla, tendrás que iniciar sesión otra vez.",
     "removeYes": "Quitar",
     "cancel": "Cancelar",
-    "removed": "«{name}» quitada."
+    "removed": "«{name}» quitada.",
+    "exporting": "Guardando {n} artefactos y archivos de esta sesión para la otra cuenta …",
+    "importing": "Restaurando artefactos y archivos de la otra cuenta …",
+    "restored": "Se restauraron {a} artefactos y {f} archivos de la otra cuenta – los nuevos enlaces se indican en el chat.",
+    "resentCaption": "Enviado de nuevo tras trasladar esta sesión desde la otra cuenta"
   },
   "it": {
     "title": "Account",
@@ -186,7 +202,11 @@ const STRINGS = {
     "removeAsk": "Rimuovere «{name}» da questo elenco? Per aggiungerlo di nuovo dovrai accedere un'altra volta.",
     "removeYes": "Rimuovi",
     "cancel": "Annulla",
-    "removed": "«{name}» rimosso."
+    "removed": "«{name}» rimosso.",
+    "exporting": "Salvataggio di {n} artefatti e file di questa sessione per l'altro account …",
+    "importing": "Ripristino di artefatti e file dall'altro account …",
+    "restored": "Ripristinati {a} artefatti e {f} file dall'altro account – i nuovi link sono indicati nella chat.",
+    "resentCaption": "Inviato di nuovo dopo aver trasferito questa sessione dall'altro account"
   },
   "pt": {
     "title": "Contas",
@@ -219,7 +239,11 @@ const STRINGS = {
     "removeAsk": "Remover “{name}” desta lista? Para adicioná-la de novo, você vai precisar entrar mais uma vez.",
     "removeYes": "Remover",
     "cancel": "Cancelar",
-    "removed": "“{name}” removida."
+    "removed": "“{name}” removida.",
+    "exporting": "Salvando {n} artefatos e arquivos desta sessão para a outra conta …",
+    "importing": "Restaurando artefatos e arquivos da outra conta …",
+    "restored": "{a} artefatos e {f} arquivos restaurados da outra conta – os novos links estão indicados no chat.",
+    "resentCaption": "Enviado novamente após transferir esta sessão da outra conta"
   },
   "ja": {
     "title": "アカウント",
@@ -252,7 +276,11 @@ const STRINGS = {
     "removeAsk": "「{name}」をこの一覧から削除しますか？ 再び追加するには、もう一度サインインが必要です。",
     "removeYes": "削除",
     "cancel": "キャンセル",
-    "removed": "「{name}」を削除しました。"
+    "removed": "「{name}」を削除しました。",
+    "exporting": "このセッションの成果物とファイル {n} 件を、もう一方のアカウント用に保存しています …",
+    "importing": "もう一方のアカウントから成果物とファイルを復元しています …",
+    "restored": "もう一方のアカウントから成果物 {a} 件とファイル {f} 件を復元しました – 新しいリンクはチャットに記載しています。",
+    "resentCaption": "このセッションをもう一方のアカウントから移動した後に再送信"
   },
   "ko": {
     "title": "계정",
@@ -285,7 +313,11 @@ const STRINGS = {
     "removeAsk": "“{name}”을(를) 이 목록에서 삭제할까요? 다시 추가하려면 한 번 더 로그인해야 합니다.",
     "removeYes": "삭제",
     "cancel": "취소",
-    "removed": "“{name}”을(를) 삭제했습니다."
+    "removed": "“{name}”을(를) 삭제했습니다.",
+    "exporting": "이 세션의 아티팩트와 파일 {n}개를 다른 계정용으로 저장하는 중 …",
+    "importing": "다른 계정의 아티팩트와 파일을 복원하는 중 …",
+    "restored": "다른 계정에서 아티팩트 {a}개와 파일 {f}개를 복원했습니다 – 새 링크는 채팅에 표시되어 있습니다.",
+    "resentCaption": "이 세션을 다른 계정에서 옮긴 후 다시 전송됨"
   },
   "zh-CN": {
     "title": "账户",
@@ -318,7 +350,11 @@ const STRINGS = {
     "removeAsk": "从此列表中移除“{name}”？如需再次添加，需要重新登录一次。",
     "removeYes": "移除",
     "cancel": "取消",
-    "removed": "已移除“{name}”。"
+    "removed": "已移除“{name}”。",
+    "exporting": "正在为另一个账户保存此会话的 {n} 个成果物和文件 …",
+    "importing": "正在从另一个账户恢复成果物和文件 …",
+    "restored": "已从另一个账户恢复 {a} 个成果物和 {f} 个文件 – 新链接已标注在对话中。",
+    "resentCaption": "将此会话从另一个账户迁移后重新发送"
   },
   "zh-TW": {
     "title": "帳戶",
@@ -351,7 +387,11 @@ const STRINGS = {
     "removeAsk": "要從此清單移除「{name}」嗎？若要再次新增，需要重新登入一次。",
     "removeYes": "移除",
     "cancel": "取消",
-    "removed": "已移除「{name}」。"
+    "removed": "已移除「{name}」。",
+    "exporting": "正在為另一個帳戶儲存此工作階段的 {n} 個成品與檔案 …",
+    "importing": "正在從另一個帳戶還原成品與檔案 …",
+    "restored": "已從另一個帳戶還原 {a} 個成品與 {f} 個檔案 – 新連結已標註在對話中。",
+    "resentCaption": "將此工作階段從另一個帳戶移轉後重新傳送"
   },
   "hi": {
     "title": "खाते",
@@ -384,7 +424,11 @@ const STRINGS = {
     "removeAsk": "इस सूची से “{name}” हटाएँ? इसे फिर से जोड़ने के लिए एक बार फिर साइन इन करना होगा।",
     "removeYes": "हटाएँ",
     "cancel": "रद्द करें",
-    "removed": "“{name}” हटा दिया गया।"
+    "removed": "“{name}” हटा दिया गया।",
+    "exporting": "इस सत्र की {n} आर्टिफ़ैक्ट और फ़ाइलें दूसरे खाते के लिए सहेजी जा रही हैं …",
+    "importing": "दूसरे खाते से आर्टिफ़ैक्ट और फ़ाइलें पुनर्स्थापित की जा रही हैं …",
+    "restored": "दूसरे खाते से {a} आर्टिफ़ैक्ट और {f} फ़ाइलें पुनर्स्थापित की गईं – नए लिंक चैट में दर्ज हैं।",
+    "resentCaption": "इस सत्र को दूसरे खाते से स्थानांतरित करने के बाद फिर से भेजा गया"
   },
   "id": {
     "title": "Akun",
@@ -417,7 +461,11 @@ const STRINGS = {
     "removeAsk": "Hapus “{name}” dari daftar ini? Untuk menambahkannya lagi, Anda perlu masuk sekali lagi.",
     "removeYes": "Hapus",
     "cancel": "Batal",
-    "removed": "“{name}” dihapus."
+    "removed": "“{name}” dihapus.",
+    "exporting": "Menyimpan {n} artefak dan file sesi ini untuk akun lain …",
+    "importing": "Memulihkan artefak dan file dari akun lain …",
+    "restored": "{a} artefak dan {f} file dipulihkan dari akun lain – tautan baru dicatat di chat.",
+    "resentCaption": "Dikirim ulang setelah sesi ini dipindahkan dari akun lain"
   },
   "nl": {
     "title": "Accounts",
@@ -450,7 +498,11 @@ const STRINGS = {
     "removeAsk": "“{name}” uit deze lijst verwijderen? Om het later weer toe te voegen, log je nog een keer in.",
     "removeYes": "Verwijderen",
     "cancel": "Annuleren",
-    "removed": "“{name}” verwijderd."
+    "removed": "“{name}” verwijderd.",
+    "exporting": "{n} artefacten en bestanden van deze sessie opslaan voor het andere account …",
+    "importing": "Artefacten en bestanden uit het andere account herstellen …",
+    "restored": "{a} artefacten en {f} bestanden hersteld uit het andere account – de nieuwe links staan in de chat.",
+    "resentCaption": "Opnieuw verzonden na het meenemen van deze sessie uit het andere account"
   },
   "pl": {
     "title": "Konta",
@@ -483,7 +535,11 @@ const STRINGS = {
     "removeAsk": "Usunąć „{name}” z tej listy? Aby dodać je ponownie, zaloguj się jeszcze raz.",
     "removeYes": "Usuń",
     "cancel": "Anuluj",
-    "removed": "Usunięto „{name}”."
+    "removed": "Usunięto „{name}”.",
+    "exporting": "Zapisywanie {n} artefaktów i plików tej sesji dla drugiego konta …",
+    "importing": "Przywracanie artefaktów i plików z drugiego konta …",
+    "restored": "Przywrócono {a} artefaktów i {f} plików z drugiego konta – nowe linki są zapisane w czacie.",
+    "resentCaption": "Wysłano ponownie po przeniesieniu tej sesji z drugiego konta"
   },
   "ru": {
     "title": "Аккаунты",
@@ -516,7 +572,11 @@ const STRINGS = {
     "removeAsk": "Удалить «{name}» из этого списка? Чтобы добавить его снова, потребуется войти ещё раз.",
     "removeYes": "Удалить",
     "cancel": "Отмена",
-    "removed": "«{name}» удалён."
+    "removed": "«{name}» удалён.",
+    "exporting": "Сохранение {n} артефактов и файлов этой сессии для другого аккаунта …",
+    "importing": "Восстановление артефактов и файлов из другого аккаунта …",
+    "restored": "Восстановлено артефактов: {a}, файлов: {f} из другого аккаунта – новые ссылки отмечены в чате.",
+    "resentCaption": "Отправлено повторно после переноса этой сессии из другого аккаунта"
   },
   "tr": {
     "title": "Hesaplar",
@@ -549,7 +609,11 @@ const STRINGS = {
     "removeAsk": "“{name}” bu listeden kaldırılsın mı? Tekrar eklemek için bir kez daha oturum açmanız gerekir.",
     "removeYes": "Kaldır",
     "cancel": "İptal",
-    "removed": "“{name}” kaldırıldı."
+    "removed": "“{name}” kaldırıldı.",
+    "exporting": "Bu oturumdaki {n} yapıt ve dosya diğer hesap için kaydediliyor …",
+    "importing": "Yapıtlar ve dosyalar diğer hesaptan geri yükleniyor …",
+    "restored": "Diğer hesaptan {a} yapıt ve {f} dosya geri yüklendi – yeni bağlantılar sohbette belirtildi.",
+    "resentCaption": "Bu oturum diğer hesaptan taşındıktan sonra yeniden gönderildi"
   },
   "uk": {
     "title": "Облікові записи",
@@ -582,7 +646,11 @@ const STRINGS = {
     "removeAsk": "Видалити «{name}» зі списку? Щоб додати його знову, потрібно ще раз увійти.",
     "removeYes": "Видалити",
     "cancel": "Скасувати",
-    "removed": "«{name}» видалено."
+    "removed": "«{name}» видалено.",
+    "exporting": "Збереження {n} артефактів і файлів цієї сесії для іншого облікового запису …",
+    "importing": "Відновлення артефактів і файлів з іншого облікового запису …",
+    "restored": "Відновлено {a} артефактів і {f} файлів з іншого облікового запису – нові посилання позначено в чаті.",
+    "resentCaption": "Надіслано повторно після перенесення цієї сесії з іншого облікового запису"
   }
 } as const
 // END STRINGS
@@ -691,6 +759,225 @@ async function remove($: Engine, acc: Account): Promise<void> {
   await update($, status, () => (r.exitCode === 0 ? tr(d.locale, 'removed', { name: title(acc) }) : (r.stderr || r.stdout).trim()))
 }
 
+// ---- Transfer with carry-over ----
+// Artifacts are private to the account that published them, and files sent with SendUserFile are
+// uploaded under it, so the other account cannot open them. Nothing of one account is ever read
+// with the other: before the switch this plugin reads the session's own artifacts with the signed-
+// in account's artifacts connection and saves them on this PC; after the switch, signed in to the
+// new account, it publishes them again and sends the files again. No model turn, so it works even
+// when this account's usage limit is reached. A per-session ledger on disk remembers which account
+// already has a copy, so going back and forth never duplicates anything.
+const ARTIFACTS = 'claude-artifacts'
+type Scan = { artifacts: string[]; files: string[] }
+type Copy = { slug: string; url: string }
+type Family = { title: string; copies: Record<string, Copy>; saved?: string; error?: string }
+type Ledger = { v: 1; artifacts: Family[]; files: { path: string; sentTo: string[] }[] }
+type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean }
+
+async function carry($: Engine, args: string[]) {
+  return script($, ['carry', ...args])
+}
+
+async function carryStatus($: Engine, sid: string): Promise<CarryStatus> {
+  const r = await carry($, ['status', sid])
+  try {
+    return JSON.parse(r.stdout.trim() || '{}') as CarryStatus
+  } catch {
+    return {}
+  }
+}
+
+async function loadLedger($: Engine, dir: string): Promise<Ledger> {
+  try {
+    const l = JSON.parse(await $.fs.read(`${dir}\\ledger.json`)) as Ledger
+    if (l && l.v === 1 && Array.isArray(l.artifacts) && Array.isArray(l.files)) return l
+  } catch {
+    // none yet
+  }
+  return { v: 1, artifacts: [], files: [] }
+}
+
+async function saveLedger($: Engine, dir: string, l: Ledger): Promise<void> {
+  await $.fs.write(`${dir}\\ledger.json`, JSON.stringify(l, null, 2))
+}
+
+function mcpText(r: { content?: readonly unknown[] }): string {
+  return (r.content ?? []).map(c => (c as { text?: string }).text ?? '').join('')
+}
+
+// read_artifact answers a JSON summary, then the page between <untrusted-document-…> tags; a
+// large page comes in parts (next_offset). Returns the whole page of an artifact this account owns.
+type ReadArtifact = { ok: true; slug: string; url: string; title: string; owned: boolean; multi: boolean; html: string } | { ok: false; error: string }
+async function readArtifact($: Engine, ref: string): Promise<ReadArtifact> {
+  let html = ''
+  let offset = 1
+  let head: { slug?: string; url?: string; title?: string; owned_by_user?: boolean; next_offset?: number; files?: unknown } | undefined
+  for (let guard = 0; guard < 200; guard++) {
+    const r = await $.mcp.call(ARTIFACTS, 'read_artifact', offset > 1 ? { slug: ref, offset } : { slug: ref })
+    const text = mcpText(r)
+    if (r.isError) return { ok: false, error: text.slice(0, 160) }
+    const tag = /untrusted-document-[0-9a-zA-Z]+/.exec(text)?.[0]
+    const open = tag ? text.indexOf(`}<${tag}>`) : -1
+    if (!tag || open < 0) return { ok: false, error: 'unexpected answer from read_artifact' }
+    const summary = JSON.parse(text.slice(0, open + 1)) as NonNullable<typeof head>
+    const start = open + 1 + tag.length + 2
+    const end = text.lastIndexOf(`</${tag}>`)
+    if (end < start) return { ok: false, error: 'unexpected answer from read_artifact' }
+    head ??= summary
+    html += text.slice(start, end)
+    if (!summary.next_offset) break
+    offset = summary.next_offset
+  }
+  if (!head?.slug) return { ok: false, error: 'no slug in read_artifact answer' }
+  const clean = (t: string) => t.replace(/<\/?untrusted-document-[0-9a-zA-Z]+>/g, '')
+  return {
+    ok: true,
+    slug: head.slug,
+    url: head.url ?? '',
+    title: clean(head.title ?? ''),
+    owned: head.owned_by_user === true,
+    multi: Array.isArray(head.files) && head.files.length > 1,
+    html,
+  }
+}
+
+// "Transfer this session": export what only this account can open, then switch
+async function transfer($: Engine, target: string): Promise<string> {
+  const d = await read($, accounts)
+  const sid = await $.session.id()
+  const { transcriptPath } = await $.session.info()
+  let scan: Scan = { artifacts: [], files: [] }
+  if (transcriptPath) {
+    const r = await carry($, ['scan', transcriptPath])
+    try {
+      const p = JSON.parse(r.stdout.trim() || '{}')
+      scan = {
+        artifacts: ([] as unknown[]).concat(p.artifacts ?? []).map(String),
+        files: ([] as unknown[]).concat(p.files ?? []).map(String),
+      }
+    } catch {
+      scan = { artifacts: [], files: [] }
+    }
+  }
+  if (scan.artifacts.length === 0 && scan.files.length === 0) return launch($, 'transfer', target)
+
+  const b = await carry($, ['begin', sid, target])
+  const st = await carryStatus($, sid)
+  if (b.exitCode !== 0 || !st.dir || !st.from || !st.to) {
+    // the carry-over could not start: switch anyway, the session itself always moves
+    return launch($, 'transfer', target)
+  }
+  const { dir, from, to } = st
+  await update($, status, () => tr(d.locale, 'exporting', { n: scan.artifacts.length + scan.files.length }))
+
+  const ledger = await loadLedger($, dir)
+  for (const ref of scan.artifacts) {
+    const key = ref.startsWith('slug:') ? ref.slice(5) : ref
+    let fam = ledger.artifacts.find(f => Object.values(f.copies).some(c => c.slug === key || c.url === key))
+    if (fam && fam.copies[to]) continue // the target account has its copy already
+    const got = await readArtifact($, key).catch((err: unknown) => ({ ok: false as const, error: String(err).slice(0, 160) }))
+    if (!got.ok) {
+      if (!fam) ledger.artifacts.push({ title: key, copies: {}, error: got.error })
+      continue
+    }
+    if (!got.owned) continue // someone else's artifact, only opened here: not ours to copy
+    fam = ledger.artifacts.find(f => Object.values(f.copies).some(c => c.slug === got.slug)) ?? fam
+    if (!fam) {
+      fam = { title: got.title, copies: {} }
+      ledger.artifacts.push(fam)
+    }
+    fam.copies[from] = { slug: got.slug, url: got.url }
+    fam.title = got.title || fam.title
+    if (fam.copies[to]) continue
+    if (got.multi) {
+      fam.error = 'multi-file artifact: only single-page artifacts are carried over'
+      continue
+    }
+    const at = `${dir}\\artifacts\\${got.slug}`
+    await $.fs.write(`${at}\\index.html`, got.html)
+    fam.saved = at
+    delete fam.error
+  }
+  for (const path of scan.files) {
+    if (!ledger.files.some(f => f.path === path)) ledger.files.push({ path, sentTo: [from] })
+  }
+  await saveLedger($, dir, ledger)
+  await carry($, ['set', sid, 'exported'])
+  return launch($, 'transfer', target)
+}
+
+// In the new account, when the moved session opens: publish the saved artifacts again, send the
+// files again, and leave Claude a note with the new links
+async function resumeCarry($: Engine): Promise<void> {
+  const sid = await $.session.id()
+  const st = await carryStatus($, sid)
+  if (st.phase !== 'exported' || !st.isTarget || !st.dir || !st.to) return
+  await carry($, ['set', sid, 'importing'])
+  const { locale } = await read($, accounts)
+  await update($, status, () => tr(locale, 'importing'))
+  const { dir, to } = st
+  const ledger = await loadLedger($, dir)
+  const rows: string[] = []
+  const problems: string[] = []
+  let nArt = 0
+
+  for (const fam of ledger.artifacts) {
+    if (fam.copies[to]) continue
+    const old = Object.values(fam.copies)[0]?.url ?? ''
+    if (!fam.saved || fam.error) {
+      problems.push(`- "${fam.title}" ${old}: ${fam.error ?? 'not saved'}`)
+      continue
+    }
+    try {
+      const html = await $.fs.read(`${fam.saved}\\index.html`)
+      const r = await $.mcp.call(ARTIFACTS, 'publish_version', { title: fam.title || 'Artifact', content: html, icon: 'document' })
+      const text = mcpText(r)
+      const slug = /"slug"\s*:\s*"([0-9a-fA-F-]{36})"/.exec(text)?.[1]
+      const url = /https:\/\/claude\.ai\/(?:code\/)?artifact\/[A-Za-z0-9-]+/.exec(text)?.[0] ?? ''
+      if (r.isError || !slug) throw new Error(text.slice(0, 160))
+      fam.copies[to] = { slug, url }
+      rows.push(`- "${fam.title}": ${old} -> ${url}`)
+      nArt++
+    } catch (err) {
+      problems.push(`- "${fam.title}" ${old}: ${String(err).slice(0, 160)}`)
+    }
+  }
+
+  const pending: string[] = []
+  for (const f of ledger.files) {
+    if (f.sentTo.includes(to)) continue
+    const exists = await $.fs.stat(f.path).then(() => true, () => false)
+    if (exists) pending.push(f.path)
+  }
+  let nFiles = 0
+  if (pending.length) {
+    // the engine wants $.tool.call spelled at the call site; SendUserFile is a session tool the
+    // typed overloads do not list, hence the loose input
+    const input = { tool: 'SendUserFile', files: pending, caption: tr(locale, 'resentCaption'), status: 'normal' }
+    const res: { deny?: string; isError?: boolean } = await $.tool
+      .call(input as unknown as Parameters<typeof $.tool.call>[0])
+      .then(r => r as { deny?: string; isError?: boolean }, (err: unknown) => ({ deny: String(err) }))
+    if (res.deny || res.isError) {
+      problems.push(`- files: ${String(res.deny ?? 'SendUserFile failed').slice(0, 160)}`)
+    } else {
+      for (const f of ledger.files) if (pending.includes(f.path)) f.sentTo.push(to)
+      nFiles = pending.length
+    }
+  }
+
+  await saveLedger($, dir, ledger)
+  await carry($, ['set', sid, 'done'])
+  if (rows.length || problems.length) {
+    const note = [
+      '[Hotswitch] This session was moved to another Claude account. Artifacts of the old account were published again here; use the new links from now on:',
+      ...rows,
+      ...(problems.length ? ['Not carried over:', ...problems] : []),
+    ].join('\n')
+    await $.session.append({ message: { type: 'user', content: [{ type: 'text', text: note }] } }).catch(() => undefined)
+  }
+  await update($, status, () => tr(locale, 'restored', { a: nArt, f: nFiles }))
+}
+
 function help(locale: string): string {
   const t = (k: Key) => tr(locale, k)
   return [
@@ -716,6 +1003,7 @@ export const register: Register = on => {
     await update($, open, () => false)
     await update($, confirmRemove, () => '')
     void identify($)
+    void resumeCarry($)
     return started
   })
 
@@ -751,7 +1039,7 @@ export const register: Register = on => {
     const target = act === 'use' || isTransfer ? b : a
     if (!d.accounts.some(x => x.name === target)) return { text: tr(L, 'notFound', { name: target }) + '\n\n' + help(L) }
     if (target === d.active) return { text: tr(L, 'already', { name: target }) }
-    return { text: await launch($, isTransfer ? 'transfer' : 'use', target) }
+    return { text: isTransfer ? await transfer($, target) : await launch($, 'use', target) }
   })
 
   // A small user icon in the footer under the prompt, at the right next to the mode labels:
@@ -834,7 +1122,7 @@ export const register: Register = on => {
                 {'   ' + title(acc)}
               </Button>
               <Box flexDirection="row" gap={1} alignItems="center">
-                <Button key={'transfer-' + acc.name} dimColor onPress={() => void launch($, 'transfer', acc.name)}>
+                <Button key={'transfer-' + acc.name} dimColor onPress={() => void transfer($, acc.name)}>
                   {t('transfer')} →
                 </Button>
                 <Button key={'remove-' + acc.name} label="✕" plain dimColor onPress={() => void update($, confirmRemove, () => acc.name)} />

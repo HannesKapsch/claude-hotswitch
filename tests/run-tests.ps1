@@ -141,7 +141,51 @@ Run5 lasterror
 $le = $out | ConvertFrom-Json
 Check 'error and its age reported'       ($le.error -match "No saved account 'nobody'" -and $le.ageSeconds -lt 30)
 
-Write-Host '11. the log stays small'
+Write-Host '11. carry: find artifacts and sent files, track the transfer'
+Reset; Login A; Who Alex; Run new; Login B; Who Sam; Run use account1   # account1=A (signed in), account2=B
+$work = Join-Path $T 'work'; New-Item -ItemType Directory -Force $work | Out-Null
+Set-Content (Join-Path $work 'chart.png') 'png' -NoNewline
+Set-Content (Join-Path $T 'abs.txt') 'txt' -NoNewline
+$cwdJ = ($work | ConvertTo-Json); $absJ = ((Join-Path $T 'abs.txt') | ConvertTo-Json)
+# each line in its own parentheses: 'a' + $x + 'b', 'c' would join everything into one string
+$lines = @(
+  ('{"type":"assistant","cwd":' + $cwdJ + ',"message":{"content":[{"type":"tool_use","id":"toolu_pub1","name":"Artifact","input":{"action":"publish","title":"A"}}]}}'),
+  '{"type":"user","message":{"content":[{"tool_use_id":"toolu_pub1","type":"tool_result","content":"Published https://claude.ai/artifact/AbCdEfGh1234"}]}}',
+  '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_open1","name":"Artifact","input":{"action":"open","url":"https://claude.ai/artifact/OpenedOnly777"}}]}}',
+  '{"type":"user","message":{"content":[{"tool_use_id":"toolu_open1","type":"tool_result","content":"opened https://claude.ai/artifact/OpenedOnly777"}]}}',
+  '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"toolu_pub2","name":"mcp__claude-artifacts__publish_version","input":{"title":"B"}},{"type":"tool_use","id":"toolu_list1","name":"mcp__claude-artifacts__list_artifacts","input":{}}]}}',
+  '{"type":"user","message":{"content":[{"tool_use_id":"toolu_pub2","type":"tool_result","content":"{\"slug\":\"11111111-2222-3333-4444-555555555555\"}"},{"tool_use_id":"toolu_list1","type":"tool_result","content":"{\"slug\":\"99999999-8888-7777-6666-555555555555\"}"}]}}',
+  ('{"type":"assistant","cwd":' + $cwdJ + ',"message":{"content":[{"type":"tool_use","id":"toolu_f1","name":"SendUserFile","input":{"files":["chart.png","gone.png",' + $absJ + ']}}]}}'),
+  '{"type":"user","message":{"content":"see https://claude.ai/artifact/NotMine99999 in plain chat text"}}'
+)
+$tr = Join-Path $T 'session.jsonl'; [IO.File]::WriteAllLines($tr, [string[]]$lines)
+Run5 carry scan $tr
+$sc = $out | ConvertFrom-Json
+Check 'scan: published artifact link'      ($sc.artifacts -contains 'https://claude.ai/artifact/AbCdEfGh1234')
+Check 'scan: opened artifact ignored'       (-not ($sc.artifacts -match 'OpenedOnly'))
+Check 'scan: listed slug ignored'           (-not ($sc.artifacts -match '99999999'))
+Check 'scan: slug of a publish_version'     ($sc.artifacts -contains 'slug:11111111-2222-3333-4444-555555555555')
+Check 'scan: link in plain chat ignored'     (-not ($sc.artifacts -match 'NotMine'))
+Check 'scan: relative sent file resolved'    ($sc.files -contains (Join-Path $work 'chart.png'))
+Check 'scan: absolute sent file kept'        ($sc.files -contains (Join-Path $T 'abs.txt'))
+Check 'scan: missing file left out'          (-not ($sc.files -match 'gone'))
+$sid = 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee'
+Run5 carry begin $sid account2
+Check 'begin: carry folder made'             ($code -eq 0 -and (Test-Path (Join-Path $T "state\carry\$sid\state.json")))
+Run5 carry status $sid
+$cs = $out | ConvertFrom-Json
+Check 'status: export phase, not target yet' ($cs.phase -eq 'export' -and $cs.isTarget -eq $false -and $cs.manifest -eq $false)
+Run5 carry set $sid exported
+Run use account2
+Run5 carry status $sid
+$cs = $out | ConvertFrom-Json
+Check 'status: after switch this is target'  ($cs.phase -eq 'exported' -and $cs.isTarget -eq $true)
+Run5 carry set $sid bogus
+Check 'set: unknown phase refused'           ($code -eq 1)
+Run5 carry begin '..\evil' account2
+Check 'begin: bad session id refused'        ($code -eq 1)
+
+Write-Host '12. the log stays small'
 Reset; Login A; Who Alex
 [IO.File]::WriteAllLines("$T\state\hotswitch.log", [string[]](1..20000 | ForEach-Object { "line $_ xxxxxxxxxxxxxxxxxxxx" }))
 Run new

@@ -30,7 +30,11 @@
     "removeAsk": "Remove “{name}” from this list? To add it again you sign in once more.",
     "removeYes": "Remove",
     "cancel": "Cancel",
-    "removed": "“{name}” removed."
+    "removed": "“{name}” removed.",
+    "exporting": "Saving {n} artifacts and files of this session for the other account …",
+    "importing": "Restoring artifacts and files from the other account …",
+    "restored": "Restored {a} artifacts and {f} files from the other account – the new links are noted in the chat.",
+    "resentCaption": "Sent again after moving this session from the other account"
   },
   "de": {
     "title": "Konten",
@@ -63,7 +67,11 @@
     "removeAsk": "„{name}“ aus dieser Liste entfernen? Um es wieder hinzuzufügen, meldest du dich noch einmal an.",
     "removeYes": "Entfernen",
     "cancel": "Abbrechen",
-    "removed": "„{name}“ entfernt."
+    "removed": "„{name}“ entfernt.",
+    "exporting": "{n} Artefakte und Dateien dieser Sitzung werden für das andere Konto gespeichert …",
+    "importing": "Artefakte und Dateien aus dem anderen Konto werden wiederhergestellt …",
+    "restored": "{a} Artefakte und {f} Dateien aus dem anderen Konto wiederhergestellt – die neuen Links stehen im Chat.",
+    "resentCaption": "Nach dem Verschieben dieser Sitzung aus dem anderen Konto erneut gesendet"
   },
   "fr": {
     "title": "Comptes",
@@ -96,7 +104,11 @@
     "removeAsk": "Retirer « {name} » de cette liste ? Pour l'ajouter à nouveau, il faudra vous reconnecter.",
     "removeYes": "Retirer",
     "cancel": "Annuler",
-    "removed": "« {name} » retiré."
+    "removed": "« {name} » retiré.",
+    "exporting": "Enregistrement de {n} artefacts et fichiers de cette session pour l'autre compte …",
+    "importing": "Restauration des artefacts et fichiers de l'autre compte …",
+    "restored": "{a} artefacts et {f} fichiers restaurés depuis l'autre compte – les nouveaux liens sont indiqués dans la conversation.",
+    "resentCaption": "Renvoyé après le transfert de cette session depuis l'autre compte"
   },
   "es": {
     "title": "Cuentas",
@@ -129,7 +141,11 @@
     "removeAsk": "¿Quitar «{name}» de esta lista? Para volver a añadirla, tendrás que iniciar sesión otra vez.",
     "removeYes": "Quitar",
     "cancel": "Cancelar",
-    "removed": "«{name}» quitada."
+    "removed": "«{name}» quitada.",
+    "exporting": "Guardando {n} artefactos y archivos de esta sesión para la otra cuenta …",
+    "importing": "Restaurando artefactos y archivos de la otra cuenta …",
+    "restored": "Se restauraron {a} artefactos y {f} archivos de la otra cuenta – los nuevos enlaces se indican en el chat.",
+    "resentCaption": "Enviado de nuevo tras trasladar esta sesión desde la otra cuenta"
   },
   "it": {
     "title": "Account",
@@ -162,7 +178,11 @@
     "removeAsk": "Rimuovere «{name}» da questo elenco? Per aggiungerlo di nuovo dovrai accedere un'altra volta.",
     "removeYes": "Rimuovi",
     "cancel": "Annulla",
-    "removed": "«{name}» rimosso."
+    "removed": "«{name}» rimosso.",
+    "exporting": "Salvataggio di {n} artefatti e file di questa sessione per l'altro account …",
+    "importing": "Ripristino di artefatti e file dall'altro account …",
+    "restored": "Ripristinati {a} artefatti e {f} file dall'altro account – i nuovi link sono indicati nella chat.",
+    "resentCaption": "Inviato di nuovo dopo aver trasferito questa sessione dall'altro account"
   },
   "pt": {
     "title": "Contas",
@@ -195,7 +215,11 @@
     "removeAsk": "Remover “{name}” desta lista? Para adicioná-la de novo, você vai precisar entrar mais uma vez.",
     "removeYes": "Remover",
     "cancel": "Cancelar",
-    "removed": "“{name}” removida."
+    "removed": "“{name}” removida.",
+    "exporting": "Salvando {n} artefatos e arquivos desta sessão para a outra conta …",
+    "importing": "Restaurando artefatos e arquivos da outra conta …",
+    "restored": "{a} artefatos e {f} arquivos restaurados da outra conta – os novos links estão indicados no chat.",
+    "resentCaption": "Enviado novamente após transferir esta sessão da outra conta"
   },
   "ja": {
     "title": "アカウント",
@@ -228,7 +252,11 @@
     "removeAsk": "「{name}」をこの一覧から削除しますか？ 再び追加するには、もう一度サインインが必要です。",
     "removeYes": "削除",
     "cancel": "キャンセル",
-    "removed": "「{name}」を削除しました。"
+    "removed": "「{name}」を削除しました。",
+    "exporting": "このセッションの成果物とファイル {n} 件を、もう一方のアカウント用に保存しています …",
+    "importing": "もう一方のアカウントから成果物とファイルを復元しています …",
+    "restored": "もう一方のアカウントから成果物 {a} 件とファイル {f} 件を復元しました – 新しいリンクはチャットに記載しています。",
+    "resentCaption": "このセッションをもう一方のアカウントから移動した後に再送信"
   },
   "ko": {
     "title": "계정",
@@ -261,7 +289,11 @@
     "removeAsk": "“{name}”을(를) 이 목록에서 삭제할까요? 다시 추가하려면 한 번 더 로그인해야 합니다.",
     "removeYes": "삭제",
     "cancel": "취소",
-    "removed": "“{name}”을(를) 삭제했습니다."
+    "removed": "“{name}”을(를) 삭제했습니다.",
+    "exporting": "이 세션의 아티팩트와 파일 {n}개를 다른 계정용으로 저장하는 중 …",
+    "importing": "다른 계정의 아티팩트와 파일을 복원하는 중 …",
+    "restored": "다른 계정에서 아티팩트 {a}개와 파일 {f}개를 복원했습니다 – 새 링크는 채팅에 표시되어 있습니다.",
+    "resentCaption": "이 세션을 다른 계정에서 옮긴 후 다시 전송됨"
   },
   "zh-CN": {
     "title": "账户",
@@ -294,7 +326,11 @@
     "removeAsk": "从此列表中移除“{name}”？如需再次添加，需要重新登录一次。",
     "removeYes": "移除",
     "cancel": "取消",
-    "removed": "已移除“{name}”。"
+    "removed": "已移除“{name}”。",
+    "exporting": "正在为另一个账户保存此会话的 {n} 个成果物和文件 …",
+    "importing": "正在从另一个账户恢复成果物和文件 …",
+    "restored": "已从另一个账户恢复 {a} 个成果物和 {f} 个文件 – 新链接已标注在对话中。",
+    "resentCaption": "将此会话从另一个账户迁移后重新发送"
   },
   "zh-TW": {
     "title": "帳戶",
@@ -327,7 +363,11 @@
     "removeAsk": "要從此清單移除「{name}」嗎？若要再次新增，需要重新登入一次。",
     "removeYes": "移除",
     "cancel": "取消",
-    "removed": "已移除「{name}」。"
+    "removed": "已移除「{name}」。",
+    "exporting": "正在為另一個帳戶儲存此工作階段的 {n} 個成品與檔案 …",
+    "importing": "正在從另一個帳戶還原成品與檔案 …",
+    "restored": "已從另一個帳戶還原 {a} 個成品與 {f} 個檔案 – 新連結已標註在對話中。",
+    "resentCaption": "將此工作階段從另一個帳戶移轉後重新傳送"
   },
   "hi": {
     "title": "खाते",
@@ -360,7 +400,11 @@
     "removeAsk": "इस सूची से “{name}” हटाएँ? इसे फिर से जोड़ने के लिए एक बार फिर साइन इन करना होगा।",
     "removeYes": "हटाएँ",
     "cancel": "रद्द करें",
-    "removed": "“{name}” हटा दिया गया।"
+    "removed": "“{name}” हटा दिया गया।",
+    "exporting": "इस सत्र की {n} आर्टिफ़ैक्ट और फ़ाइलें दूसरे खाते के लिए सहेजी जा रही हैं …",
+    "importing": "दूसरे खाते से आर्टिफ़ैक्ट और फ़ाइलें पुनर्स्थापित की जा रही हैं …",
+    "restored": "दूसरे खाते से {a} आर्टिफ़ैक्ट और {f} फ़ाइलें पुनर्स्थापित की गईं – नए लिंक चैट में दर्ज हैं।",
+    "resentCaption": "इस सत्र को दूसरे खाते से स्थानांतरित करने के बाद फिर से भेजा गया"
   },
   "id": {
     "title": "Akun",
@@ -393,7 +437,11 @@
     "removeAsk": "Hapus “{name}” dari daftar ini? Untuk menambahkannya lagi, Anda perlu masuk sekali lagi.",
     "removeYes": "Hapus",
     "cancel": "Batal",
-    "removed": "“{name}” dihapus."
+    "removed": "“{name}” dihapus.",
+    "exporting": "Menyimpan {n} artefak dan file sesi ini untuk akun lain …",
+    "importing": "Memulihkan artefak dan file dari akun lain …",
+    "restored": "{a} artefak dan {f} file dipulihkan dari akun lain – tautan baru dicatat di chat.",
+    "resentCaption": "Dikirim ulang setelah sesi ini dipindahkan dari akun lain"
   },
   "nl": {
     "title": "Accounts",
@@ -426,7 +474,11 @@
     "removeAsk": "“{name}” uit deze lijst verwijderen? Om het later weer toe te voegen, log je nog een keer in.",
     "removeYes": "Verwijderen",
     "cancel": "Annuleren",
-    "removed": "“{name}” verwijderd."
+    "removed": "“{name}” verwijderd.",
+    "exporting": "{n} artefacten en bestanden van deze sessie opslaan voor het andere account …",
+    "importing": "Artefacten en bestanden uit het andere account herstellen …",
+    "restored": "{a} artefacten en {f} bestanden hersteld uit het andere account – de nieuwe links staan in de chat.",
+    "resentCaption": "Opnieuw verzonden na het meenemen van deze sessie uit het andere account"
   },
   "pl": {
     "title": "Konta",
@@ -459,7 +511,11 @@
     "removeAsk": "Usunąć „{name}” z tej listy? Aby dodać je ponownie, zaloguj się jeszcze raz.",
     "removeYes": "Usuń",
     "cancel": "Anuluj",
-    "removed": "Usunięto „{name}”."
+    "removed": "Usunięto „{name}”.",
+    "exporting": "Zapisywanie {n} artefaktów i plików tej sesji dla drugiego konta …",
+    "importing": "Przywracanie artefaktów i plików z drugiego konta …",
+    "restored": "Przywrócono {a} artefaktów i {f} plików z drugiego konta – nowe linki są zapisane w czacie.",
+    "resentCaption": "Wysłano ponownie po przeniesieniu tej sesji z drugiego konta"
   },
   "ru": {
     "title": "Аккаунты",
@@ -492,7 +548,11 @@
     "removeAsk": "Удалить «{name}» из этого списка? Чтобы добавить его снова, потребуется войти ещё раз.",
     "removeYes": "Удалить",
     "cancel": "Отмена",
-    "removed": "«{name}» удалён."
+    "removed": "«{name}» удалён.",
+    "exporting": "Сохранение {n} артефактов и файлов этой сессии для другого аккаунта …",
+    "importing": "Восстановление артефактов и файлов из другого аккаунта …",
+    "restored": "Восстановлено артефактов: {a}, файлов: {f} из другого аккаунта – новые ссылки отмечены в чате.",
+    "resentCaption": "Отправлено повторно после переноса этой сессии из другого аккаунта"
   },
   "tr": {
     "title": "Hesaplar",
@@ -525,7 +585,11 @@
     "removeAsk": "“{name}” bu listeden kaldırılsın mı? Tekrar eklemek için bir kez daha oturum açmanız gerekir.",
     "removeYes": "Kaldır",
     "cancel": "İptal",
-    "removed": "“{name}” kaldırıldı."
+    "removed": "“{name}” kaldırıldı.",
+    "exporting": "Bu oturumdaki {n} yapıt ve dosya diğer hesap için kaydediliyor …",
+    "importing": "Yapıtlar ve dosyalar diğer hesaptan geri yükleniyor …",
+    "restored": "Diğer hesaptan {a} yapıt ve {f} dosya geri yüklendi – yeni bağlantılar sohbette belirtildi.",
+    "resentCaption": "Bu oturum diğer hesaptan taşındıktan sonra yeniden gönderildi"
   },
   "uk": {
     "title": "Облікові записи",
@@ -558,6 +622,10 @@
     "removeAsk": "Видалити «{name}» зі списку? Щоб додати його знову, потрібно ще раз увійти.",
     "removeYes": "Видалити",
     "cancel": "Скасувати",
-    "removed": "«{name}» видалено."
+    "removed": "«{name}» видалено.",
+    "exporting": "Збереження {n} артефактів і файлів цієї сесії для іншого облікового запису …",
+    "importing": "Відновлення артефактів і файлів з іншого облікового запису …",
+    "restored": "Відновлено {a} артефактів і {f} файлів з іншого облікового запису – нові посилання позначено в чаті.",
+    "resentCaption": "Надіслано повторно після перенесення цієї сесії з іншого облікового запису"
   }
 }

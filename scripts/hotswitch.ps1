@@ -283,6 +283,114 @@ try {
       foreach ($n in $names) { if ($n -eq $cur) { "* $n (active)" } else { "  $n" } }
       if (-not $cur) { '(the signed-in account is not saved)' }
     }
+    'carry' {
+      # "Transfer this session" with what only the old account can open: artifacts (private to
+      # the account that published them) and files sent with SendUserFile (uploaded under it).
+      # The plugin has Claude export them under the old account and re-publish them under the
+      # new one; these sub-actions only find them and keep track of the steps.
+      #   carry scan   <transcript.jsonl>      -> {"artifacts":[links/slugs],"files":[local paths]}
+      #   carry begin  <session-id> <account>  -> starts an export to <account>, prints the folder
+      #   carry status <session-id>            -> {"phase","dir","isTarget",...} or {}
+      #   carry set    <session-id> <phase>    -> export | exported | importing | done
+      $sub = "$Name".ToLower()
+      $carryRoot = Join-Path $Root 'carry'
+      function Carry-Dir($sid) {
+        if ($sid -notmatch '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$') { throw "Invalid session id '$sid'." }
+        Join-Path $carryRoot $sid.ToLower()
+      }
+      function Out-Json($obj) {
+        $j = ConvertTo-Json -Compress -Depth 6 -InputObject $obj
+        [regex]::Replace($j, '[^\x00-\x7F]', { param($m) '\u{0:x4}' -f [int][char]$m.Value })
+      }
+      switch ($sub) {
+        'scan' {
+          $t = "$($Rest[0])"
+          if (-not ($t -like '*.jsonl') -or -not (Test-Path $t -PathType Leaf)) { throw "No transcript at '$t'." }
+          $arts = New-Object System.Collections.Generic.List[string]
+          $files = New-Object System.Collections.Generic.List[string]
+          $linkRx = [regex]'https://claude\.ai/(?:code/)?artifact/[A-Za-z0-9-]{8,}'
+          $slugRx = [regex]'\\?"slug\\?"\s*:\s*\\?"([0-9a-fA-F-]{36})'
+          $filesRx = [regex]'"name"\s*:\s*"SendUserFile".*?"files"\s*:\s*\[(.*?)\]'
+          $strRx = [regex]'"((?:[^"\\]|\\.)*)"'
+          $cwdRx = [regex]'"cwd"\s*:\s*"((?:[^"\\]|\\.)*)"'
+          # Only artifacts this session published or edited: remember the ids of those tool calls
+          # (the Artifact tool's publish, the artifacts server's publish/edit/create calls) and take
+          # the links and slugs from their results alone - not from reads, opens or lists, and not
+          # from links merely mentioned in the chat.
+          $useRx = [regex]'"type"\s*:\s*"tool_use"\s*,\s*"id"\s*:\s*"([^"]+)"\s*,\s*"name"\s*:\s*"(Artifact|mcp__claude-artifacts__(?:publish_version|publish_files|edit_version|create_from_type))"\s*,\s*"input"\s*:\s*\{\s*(?:"action"\s*:\s*"(\w+)")?'
+          $resRx = [regex]'"tool_use_id"\s*:\s*"([^"]+)"'
+          $publishIds = New-Object 'System.Collections.Generic.HashSet[string]'
+          foreach ($line in [IO.File]::ReadLines($t)) {
+            if ($line.Contains('"Artifact"') -or $line.Contains('claude-artifacts')) {
+              foreach ($m in $useRx.Matches($line)) {
+                $action = $m.Groups[3].Value
+                if ($m.Groups[2].Value -ne 'Artifact' -or $action -eq '' -or $action -eq 'publish') { [void]$publishIds.Add($m.Groups[1].Value) }
+              }
+            }
+            if ($publishIds.Count -gt 0 -and $line.Contains('tool_use_id')) {
+              # a line may hold several results: look at each one's own stretch of text
+              $hits = $resRx.Matches($line)
+              for ($i = 0; $i -lt $hits.Count; $i++) {
+                if (-not $publishIds.Contains($hits[$i].Groups[1].Value)) { continue }
+                $from = $hits[$i].Index
+                $to = if ($i + 1 -lt $hits.Count) { $hits[$i + 1].Index } else { $line.Length }
+                $seg = $line.Substring($from, $to - $from)
+                foreach ($m in $linkRx.Matches($seg)) { if (-not $arts.Contains($m.Value)) { $arts.Add($m.Value) } }
+                foreach ($m in $slugRx.Matches($seg)) { $s = 'slug:' + $m.Groups[1].Value.ToLower(); if (-not $arts.Contains($s)) { $arts.Add($s) } }
+              }
+            }
+            if ($line.Contains('SendUserFile')) {
+              # paths may be relative to the session's working folder, which each line records
+              $cwd = ''
+              $cm = $cwdRx.Match($line)
+              if ($cm.Success) { $cwd = ('"' + $cm.Groups[1].Value + '"') | ConvertFrom-Json }
+              foreach ($m in $filesRx.Matches($line)) {
+                foreach ($s in $strRx.Matches($m.Groups[1].Value)) {
+                  $p = ('"' + $s.Groups[1].Value + '"') | ConvertFrom-Json
+                  if ($p -and $cwd -and -not [IO.Path]::IsPathRooted($p)) { $p = Join-Path $cwd $p }
+                  if ($p -and (Test-Path $p -PathType Leaf) -and -not $files.Contains($p)) { $files.Add($p) }
+                }
+              }
+            }
+          }
+          Out-Json ([ordered]@{ artifacts = @($arts); files = @($files) })
+        }
+        'begin' {
+          $dir = Carry-Dir "$($Rest[0])"
+          $target = "$($Rest[1])"
+          Check-Name $target
+          $auth = Join-Path $Profiles "$target\auth.json"
+          if (-not (Test-Path $auth)) { throw "No saved account '$target'." }
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $state = [ordered]@{ phase = 'export'; target = $target; from = (Get-Uuid $Config); to = (Get-Uuid $auth); at = (Get-Date).ToString('s') }
+          Write-TextFile (Join-Path $dir 'state.json') (ConvertTo-Json -InputObject $state)
+          Write-Output $dir
+        }
+        'status' {
+          $dir = Carry-Dir "$($Rest[0])"
+          $sf = Join-Path $dir 'state.json'
+          if (-not (Test-Path $sf)) { Out-Json ([ordered]@{}); break }
+          $st = [IO.File]::ReadAllText($sf) | ConvertFrom-Json
+          Out-Json ([ordered]@{
+            phase = $st.phase; target = $st.target; dir = $dir; from = $st.from; to = $st.to
+            manifest = (Test-Path (Join-Path $dir 'manifest.json'))
+            isTarget = ($st.to -and $st.to -eq (Get-Uuid $Config))
+          })
+        }
+        'set' {
+          $dir = Carry-Dir "$($Rest[0])"
+          $phase = "$($Rest[1])"
+          if ($phase -notin 'export', 'exported', 'importing', 'done') { throw "Invalid phase '$phase'." }
+          $sf = Join-Path $dir 'state.json'
+          if (-not (Test-Path $sf)) { throw 'No transfer in progress for this session.' }
+          $st = [IO.File]::ReadAllText($sf) | ConvertFrom-Json
+          $st.phase = $phase
+          Write-TextFile $sf (ConvertTo-Json -InputObject $st)
+          Write-Output $phase
+        }
+        default { throw "Unknown carry action '$sub'." }
+      }
+    }
     'lasterror' {
       # for the mod: did the switch it just started fail? {"error": "...", "ageSeconds": n} or {}
       $out = [ordered]@{}

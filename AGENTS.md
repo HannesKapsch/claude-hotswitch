@@ -47,10 +47,13 @@ All state is in `%USERPROFILE%\.claude-hotswitch` (override with `HOTSWITCH_HOME
 | `powershell -File hotswitch.ps1 list` | same as text |
 | `powershell -File launch.ps1 use <name>` | switch (closes and restarts Claude Desktop – **ends the current agent session**) |
 | `powershell -File launch.ps1 transfer <name> <session-uuid>` | switch and reopen that Claude Code session in the other account |
+| `powershell -File hotswitch.ps1 carry scan <transcript.jsonl>` | the artifacts a session published and the files it sent (read-only) |
 | `powershell -File launch.ps1 new` | save the current login, sign out |
 | `powershell -File hotswitch.ps1 delete <name>` | remove a saved account (not the signed-in one) |
 
 Switching restarts Claude Desktop, which ends any agent running inside it. Ask the person before you switch.
+
+The Accounts list's **Transfer this session** also carries the session's own artifacts and sent files over (the plugin saves them with the old account and publishes / sends them again with the new one, then notes the new links in the chat). `launch.ps1 transfer` alone moves only the session.
 
 ## Safety rules for agents
 
