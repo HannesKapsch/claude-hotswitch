@@ -85,9 +85,11 @@ $Config   = Join-Path $Data 'config.json'
 $Cookies  = Join-Path $Data 'Network\Cookies'
 $AppId    = 'Claude_pzs8sxrjxfjjc!Claude'           # Microsoft Store / MSIX install
 $Classic  = Join-Path $env:LOCALAPPDATA 'AnthropicClaude\claude.exe'   # classic installer
-# the login, plus the account's organization: left behind on a switch, the new account would run
-# with the old account's organization (sessions end up filed under the wrong one)
-$AuthKeys = @('oauth:tokenCache', 'oauth:tokenCacheV2', 'lastKnownAccountUuid', 'lastActiveOrgUuid')
+# the login. A profile also keeps the account's organization (lastActiveOrgUuid) and a switch puts
+# it in place, so the app does not start the new account with the old one's organization - but it
+# is never removed: a profile saved before 1.2.0 has none, and the app then sets it itself.
+$LoginKeys = @('oauth:tokenCache', 'oauth:tokenCacheV2', 'lastKnownAccountUuid')
+$AuthKeys = $LoginKeys + @('lastActiveOrgUuid')
 $Utf8     = New-Object Text.UTF8Encoding $false
 $Mutating = @('save', 'new', 'use', 'transfer')
 
@@ -218,7 +220,7 @@ function Save-Profile($n) {
 function Clear-Login {
   foreach ($f in @($Cookies, "$Cookies-journal")) { if (Test-Path $f) { Remove-Item $f -Force } }
   $c = Read-JsonFile $Config
-  foreach ($k in $AuthKeys) { [void]$c.Remove($k) }
+  foreach ($k in $LoginKeys) { [void]$c.Remove($k) }   # the organization stays until a profile brings its own
   Write-JsonFile $Config $c
 }
 function Restore-Profile($n) {
@@ -279,10 +281,10 @@ function Copy-SessionEntry($cliId, $fromUuid, $toUuid, $toOrg) {
   if (-not $src) { Log 'Session entry not found in the current account - the resume link imports it bare.'; return }
   $toDir = Join-Path $sessions $toUuid
   $existing = @(Find-SessionEntries $toDir $cliId)
-  # the target's organization folder: its saved organization, else where this session already is,
-  # else its most recently used folder that is not the source's organization
-  $org = $toOrg
-  if (-not $org -and $existing.Count) { $org = $existing[0].Directory.Name }
+  # the target's organization folder: where the target account already holds this session (the app
+  # put it there itself), else the organization saved with its profile, else its most recently
+  # used folder that is not the source's organization
+  $org = if ($existing.Count) { $existing[0].Directory.Name } else { $toOrg }
   if (-not $org -and (Test-Path $toDir)) {
     $org = Get-ChildItem $toDir -Directory | Where-Object { $_.Name -ne $src.Directory.Name } |
       Sort-Object LastWriteTime -Descending | Select-Object -First 1 -ExpandProperty Name
@@ -301,8 +303,15 @@ function Copy-SessionEntry($cliId, $fromUuid, $toUuid, $toOrg) {
   New-Item -ItemType Directory -Force $dstDir | Out-Null
   $dst = Join-Path $dstDir $src.Name
   Write-JsonFile $dst $node
-  # bare imports of this session in the target account would show up twice: the full entry replaces them
-  foreach ($e in $existing) { if ($e.FullName -ne $dst) { Remove-Item $e.FullName -Force } }
+  # bare imports of this session in the target account would show up twice: the full entry replaces
+  # them. They are moved aside, not deleted (the login snapshot does not cover session files).
+  $aside = Join-Path $Root ("replaced-sessions\" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+  foreach ($e in $existing) {
+    if ($e.FullName -ne $dst) {
+      New-Item -ItemType Directory -Force $aside | Out-Null
+      Move-Item $e.FullName (Join-Path $aside "$($e.Directory.Parent.Name)_$($e.Directory.Name)_$($e.Name)") -Force
+    }
+  }
   Log "Session entry carried to the target account ($org\$($src.Name))."
 }
 

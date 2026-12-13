@@ -97,7 +97,7 @@ Sessions are shared between accounts: the transcript lives in `~/.claude/project
 - The button appears in a **Code session after its first message**, not on the empty start screen.
 - Normal claude.ai chats are not Claude Code sessions and cannot be transferred.
 - **Remote Control history stays with the old account:** after a transfer, other devices show only the messages from then on (Claude's own safeguard between accounts).
-- Carried-over artifacts get **new links** in the new account; multi-file artifacts (own CSS/JS/image files) are not carried over yet – the note in the chat lists them.
+- Carried-over artifacts get **new links** in the new account. An artifact edited after it was carried updates the other account's copy on the next transfer. Only the page is carried: multi-file artifacts (own CSS/JS/image files), an artifact's icon, database and capabilities are not – the note in the chat lists what was left out.
 - Built on undocumented internals of Claude Desktop: an update can break it. Please open an issue.
 
 ## Uninstall
@@ -114,7 +114,7 @@ Add `-RemoveSavedLogins` to also delete `%USERPROFILE%\.claude-hotswitch` (and t
 pwsh -NoProfile -File tests/run-tests.ps1
 ```
 
-62 checks on fake data (dummy tokens, a fake `config.json`, a fake transcript and session entries): switching, signing in by hand, unsaved accounts with equal names, broken saved logins, rollback after a failure mid-switch, the run lock, transfers, deleting, labels, an empty start, the carry-over scan and its steps, carrying the session entry and the organization, log size. The plugin itself is `hooks/register.tsx`; texts are in `i18n/` (English source `en.json`, all languages `all.json`, embedded between `BEGIN STRINGS` / `END STRINGS`).
+64 checks on fake data (dummy tokens, a fake `config.json`, a fake transcript and session entries): switching, signing in by hand, unsaved accounts with equal names, broken saved logins, rollback after a failure mid-switch, the run lock, transfers, deleting, labels, an empty start, the carry-over scan and its steps, carrying the session entry and the organization, log size. The plugin itself is `hooks/register.tsx`; texts are in `i18n/` (English source `en.json`, all languages `all.json`, embedded between `BEGIN STRINGS` / `END STRINGS`).
 
 ## Keywords
 

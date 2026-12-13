@@ -204,11 +204,17 @@ $ce = if (Test-Path $carried) { Get-Content $carried -Raw | ConvertFrom-Json } e
 Check 'desktop state kept (task list, effort)' ($ce.turnBoxDeclared -eq $true -and $ce.effort -eq 'high' -and $ce.promptAppendSnapshot.append -eq 'desktop rules')
 Check 'target Remote Control link kept'      (@($ce.bridgeSessionIds) -contains 'br-B' -and -not (@($ce.bridgeSessionIds) -contains 'br-A'))
 Check 'bare import replaced'                 (-not (Test-Path (Join-Path $dstDir "local_$cli.json")))
+Check 'replaced entry kept aside'           (@(Get-ChildItem (Join-Path $T 'state\replaced-sessions') -Recurse -Filter "*local_$cli.json" -ErrorAction SilentlyContinue).Count -eq 1)
 Check 'source entry untouched'               (Test-Path (Join-Path $srcDir 'local_src.json'))
 Check 'switched, org of B in config'         ((Login-Now) -eq 'tc2-B' -and (Cfg).lastActiveOrgUuid -eq $O.B)
 Check 'opens the resume link'                ($out -match "claude://resume\?session=$cli")
 Run transfer account1 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
 Check 'unknown session: switch still works'  ($code -eq 0 -and (Login-Now) -eq 'tc2-A')
+# a profile saved before 1.2.0 has no organization: the switch must not remove the app's own
+$p2 = Join-Path $T 'state\profiles\account2\auth.json'
+$j2 = Get-Content $p2 -Raw | ConvertFrom-Json; $j2.PSObject.Properties.Remove('lastActiveOrgUuid'); $j2 | ConvertTo-Json | Set-Content $p2
+Run use account2
+Check 'old profile: organization not removed' ((Login-Now) -eq 'tc2-B' -and (Cfg).lastActiveOrgUuid -eq $O.A)
 
 Write-Host '13. the log stays small'
 Reset; Login A; Who Alex

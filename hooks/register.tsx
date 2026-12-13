@@ -769,8 +769,11 @@ async function remove($: Engine, acc: Account): Promise<void> {
 // already has a copy, so going back and forth never duplicates anything.
 const ARTIFACTS = 'claude-artifacts'
 type Scan = { artifacts: string[]; files: string[] }
-type Copy = { slug: string; url: string }
-type Family = { title: string; copies: Record<string, Copy>; saved?: string; error?: string }
+// one copy of an artifact in one account; `version` is the version last carried from or to it
+type Copy = { slug: string; url: string; version?: string }
+// one artifact and its copies per account (keyed by account id). `saved` holds the exported page
+// while a copy still has to be made (`pendingFor`) or brought up to date (`updateFor`).
+type Family = { title: string; copies: Record<string, Copy>; saved?: string; pendingFor?: string; updateFor?: string; error?: string }
 type Ledger = { v: 1; artifacts: Family[]; files: { path: string; sentTo: string[] }[] }
 type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean }
 
@@ -805,13 +808,21 @@ function mcpText(r: { content?: readonly unknown[] }): string {
   return (r.content ?? []).map(c => (c as { text?: string }).text ?? '').join('')
 }
 
+// list_files answers {"files":[{"path":...}],"slug","version"}: whether the artifact has more than
+// its page, and its exact current version
+async function artifactInfo($: Engine, slug: string): Promise<{ multi: boolean; version: string }> {
+  const r = await $.mcp.call(ARTIFACTS, 'list_files', { slug })
+  const p = JSON.parse(mcpText(r)) as { files?: unknown[]; version?: string }
+  return { multi: (p.files ?? []).length > 1, version: String(p.version ?? '') }
+}
+
 // read_artifact answers a JSON summary, then the page between <untrusted-document-…> tags; a
-// large page comes in parts (next_offset). Returns the whole page of an artifact this account owns.
-type ReadArtifact = { ok: true; slug: string; url: string; title: string; owned: boolean; multi: boolean; html: string } | { ok: false; error: string }
+// large page comes in parts (next_offset). Returns the whole page and whether this account owns it.
+type ReadArtifact = { ok: true; slug: string; url: string; title: string; owned: boolean; html: string } | { ok: false; error: string }
 async function readArtifact($: Engine, ref: string): Promise<ReadArtifact> {
   let html = ''
   let offset = 1
-  let head: { slug?: string; url?: string; title?: string; owned_by_user?: boolean; next_offset?: number; files?: unknown } | undefined
+  let head: { slug?: string; url?: string; title?: string; owned_by_user?: boolean; next_offset?: number } | undefined
   for (let guard = 0; guard < 200; guard++) {
     const r = await $.mcp.call(ARTIFACTS, 'read_artifact', offset > 1 ? { slug: ref, offset } : { slug: ref })
     const text = mcpText(r)
@@ -829,89 +840,102 @@ async function readArtifact($: Engine, ref: string): Promise<ReadArtifact> {
     offset = summary.next_offset
   }
   if (!head?.slug) return { ok: false, error: 'no slug in read_artifact answer' }
-  const clean = (t: string) => t.replace(/<\/?untrusted-document-[0-9a-zA-Z]+>/g, '')
   return {
     ok: true,
     slug: head.slug,
     url: head.url ?? '',
-    title: clean(head.title ?? ''),
+    title: (head.title ?? '').replace(/<\/?untrusted-document-[0-9a-zA-Z]+>/g, ''),
     owned: head.owned_by_user === true,
-    multi: Array.isArray(head.files) && head.files.length > 1,
     html,
   }
 }
 
-// "Transfer this session": export what only this account can open, then switch
-async function transfer($: Engine, target: string): Promise<string> {
-  const d = await read($, accounts)
-  const sid = await $.session.id()
-  const { transcriptPath } = await $.session.info()
-  let scan: Scan = { artifacts: [], files: [] }
-  if (transcriptPath) {
-    const r = await carry($, ['scan', transcriptPath])
-    try {
-      const p = JSON.parse(r.stdout.trim() || '{}')
-      scan = {
-        artifacts: ([] as unknown[]).concat(p.artifacts ?? []).map(String),
-        files: ([] as unknown[]).concat(p.files ?? []).map(String),
-      }
-    } catch {
-      scan = { artifacts: [], files: [] }
-    }
-  }
-  if (scan.artifacts.length === 0 && scan.files.length === 0) return launch($, 'transfer', target)
-
-  const b = await carry($, ['begin', sid, target])
-  const st = await carryStatus($, sid)
-  if (b.exitCode !== 0 || !st.dir || !st.from || !st.to) {
-    // the carry-over could not start: switch anyway, the session itself always moves
-    return launch($, 'transfer', target)
-  }
-  const { dir, from, to } = st
-  await update($, status, () => tr(d.locale, 'exporting', { n: scan.artifacts.length + scan.files.length }))
-
+// Saves what only this account can open, for the account `to`. Never throws: whatever fails is
+// noted in the ledger and the switch goes ahead.
+async function exportCarry($: Engine, dir: string, from: string, to: string, scan: Scan): Promise<void> {
   const ledger = await loadLedger($, dir)
   for (const ref of scan.artifacts) {
     const key = ref.startsWith('slug:') ? ref.slice(5) : ref
     let fam = ledger.artifacts.find(f => Object.values(f.copies).some(c => c.slug === key || c.url === key))
-    if (fam && fam.copies[to]) continue // the target account has its copy already
-    const got = await readArtifact($, key).catch((err: unknown) => ({ ok: false as const, error: String(err).slice(0, 160) }))
-    if (!got.ok) {
-      if (!fam) ledger.artifacts.push({ title: key, copies: {}, error: got.error })
-      continue
+    try {
+      // the copy this account holds: the one in the ledger, or the artifact itself
+      const own = fam?.copies[from]
+      const slug = own?.slug ?? key
+      const info = await artifactInfo($, slug)
+      // the other account has its copy and nothing changed here since it was carried: done
+      if (fam?.copies[to] && own?.version === info.version) continue
+      const got = await readArtifact($, slug)
+      if (!got.ok) throw new Error(got.error)
+      if (!got.owned) continue // someone else's artifact, only opened here: not ours to copy
+      fam = fam ?? ledger.artifacts.find(f => Object.values(f.copies).some(c => c.slug === got.slug))
+      if (!fam) {
+        fam = { title: got.title, copies: {} }
+        ledger.artifacts.push(fam)
+      }
+      fam.title = got.title || fam.title
+      fam.copies[from] = { slug: got.slug, url: got.url, version: info.version }
+      if (info.multi) {
+        fam.error = 'multi-file artifact: only single-page artifacts are carried over'
+        continue
+      }
+      const at = `${dir}\\artifacts\\${got.slug}`
+      await $.fs.write(`${at}\\index.html`, got.html)
+      fam.saved = at
+      delete fam.error
+      if (fam.copies[to]) fam.updateFor = to
+      else fam.pendingFor = to
+    } catch (err) {
+      if (!fam) {
+        fam = { title: key, copies: {} }
+        ledger.artifacts.push(fam)
+      }
+      fam.error = String(err).slice(0, 160)
     }
-    if (!got.owned) continue // someone else's artifact, only opened here: not ours to copy
-    fam = ledger.artifacts.find(f => Object.values(f.copies).some(c => c.slug === got.slug)) ?? fam
-    if (!fam) {
-      fam = { title: got.title, copies: {} }
-      ledger.artifacts.push(fam)
-    }
-    fam.copies[from] = { slug: got.slug, url: got.url }
-    fam.title = got.title || fam.title
-    if (fam.copies[to]) continue
-    if (got.multi) {
-      fam.error = 'multi-file artifact: only single-page artifacts are carried over'
-      continue
-    }
-    const at = `${dir}\\artifacts\\${got.slug}`
-    await $.fs.write(`${at}\\index.html`, got.html)
-    fam.saved = at
-    delete fam.error
   }
   for (const path of scan.files) {
     if (!ledger.files.some(f => f.path === path)) ledger.files.push({ path, sentTo: [from] })
   }
   await saveLedger($, dir, ledger)
-  await carry($, ['set', sid, 'exported'])
+}
+
+// "Transfer this session": carry what only this account can open, then switch - always switch
+async function transfer($: Engine, target: string): Promise<string> {
+  const d = await read($, accounts)
+  try {
+    const sid = await $.session.id()
+    const { transcriptPath } = await $.session.info()
+    let scan: Scan = { artifacts: [], files: [] }
+    if (transcriptPath) {
+      const r = await carry($, ['scan', transcriptPath])
+      const p = JSON.parse(r.stdout.trim() || '{}')
+      scan = {
+        artifacts: ([] as unknown[]).concat(p.artifacts ?? []).map(String),
+        files: ([] as unknown[]).concat(p.files ?? []).map(String),
+      }
+    }
+    if (scan.artifacts.length || scan.files.length) {
+      const b = await carry($, ['begin', sid, target])
+      const st = await carryStatus($, sid)
+      if (b.exitCode === 0 && st.dir && st.from && st.to) {
+        await update($, status, () => tr(d.locale, 'exporting', { n: scan.artifacts.length + scan.files.length }))
+        await exportCarry($, st.dir, st.from, st.to, scan)
+        await carry($, ['set', sid, 'exported'])
+      }
+    }
+  } catch {
+    // the carry-over is a bonus: the session itself always moves
+  }
   return launch($, 'transfer', target)
 }
 
-// In the new account, when the moved session opens: publish the saved artifacts again, send the
-// files again, and leave Claude a note with the new links
+// In the new account, when the moved session opens: publish the saved artifacts (or bring the
+// existing copies up to date), send the files again, note the new links for Claude. Saves the
+// ledger after every step, so a crash part way neither loses nor duplicates anything, and an
+// interrupted restore picks up where it stopped.
 async function resumeCarry($: Engine): Promise<void> {
   const sid = await $.session.id()
   const st = await carryStatus($, sid)
-  if (st.phase !== 'exported' || !st.isTarget || !st.dir || !st.to) return
+  if ((st.phase !== 'exported' && st.phase !== 'importing') || !st.isTarget || !st.dir || !st.to) return
   await carry($, ['set', sid, 'importing'])
   const { locale } = await read($, accounts)
   await update($, status, () => tr(locale, 'importing'))
@@ -922,25 +946,36 @@ async function resumeCarry($: Engine): Promise<void> {
   let nArt = 0
 
   for (const fam of ledger.artifacts) {
-    if (fam.copies[to]) continue
-    const old = Object.values(fam.copies)[0]?.url ?? ''
-    if (!fam.saved || fam.error) {
-      problems.push(`- "${fam.title}" ${old}: ${fam.error ?? 'not saved'}`)
+    const old = Object.entries(fam.copies).find(([acc]) => acc !== to)?.[1]?.url ?? ''
+    if (fam.pendingFor !== to && fam.updateFor !== to) {
+      if (fam.error && !fam.copies[to]) problems.push(`- "${fam.title}" ${old}: ${fam.error}`)
       continue
     }
     try {
       const html = await $.fs.read(`${fam.saved}\\index.html`)
-      const r = await $.mcp.call(ARTIFACTS, 'publish_version', { title: fam.title || 'Artifact', content: html, icon: 'document' })
+      const mine = fam.copies[to]
+      const args: Record<string, unknown> = { title: fam.title || 'Artifact', content: html }
+      if (fam.updateFor === to && mine) {
+        // the other account changed it since: update this account's copy in place
+        args.slug = mine.slug
+        args.base_version = (await artifactInfo($, mine.slug)).version
+      } else {
+        args.icon = 'document'
+      }
+      const r = await $.mcp.call(ARTIFACTS, 'publish_version', args)
       const text = mcpText(r)
-      const slug = /"slug"\s*:\s*"([0-9a-fA-F-]{36})"/.exec(text)?.[1]
-      const url = /https:\/\/claude\.ai\/(?:code\/)?artifact\/[A-Za-z0-9-]+/.exec(text)?.[0] ?? ''
+      const slug = /"slug"\s*:\s*"([0-9a-fA-F-]{36})"/.exec(text)?.[1] ?? mine?.slug
+      const url = /https:\/\/claude\.ai\/(?:code\/)?artifact\/[A-Za-z0-9-]+/.exec(text)?.[0] ?? mine?.url ?? ''
       if (r.isError || !slug) throw new Error(text.slice(0, 160))
-      fam.copies[to] = { slug, url }
-      rows.push(`- "${fam.title}": ${old} -> ${url}`)
+      fam.copies[to] = { slug, url, version: (await artifactInfo($, slug)).version }
+      rows.push(`- "${fam.title}": ${old} -> ${url}${fam.updateFor === to ? ' (updated)' : ''}`)
+      delete fam.pendingFor
+      delete fam.updateFor
       nArt++
     } catch (err) {
       problems.push(`- "${fam.title}" ${old}: ${String(err).slice(0, 160)}`)
     }
+    await saveLedger($, dir, ledger)
   }
 
   const pending: string[] = []
@@ -963,13 +998,21 @@ async function resumeCarry($: Engine): Promise<void> {
       for (const f of ledger.files) if (pending.includes(f.path)) f.sentTo.push(to)
       nFiles = pending.length
     }
+    await saveLedger($, dir, ledger)
   }
 
+  // the saved pages are not needed once nothing waits for them (the ledger stays)
+  for (const fam of ledger.artifacts) {
+    if (fam.saved && !fam.pendingFor && !fam.updateFor) {
+      await $.fs.remove(`${fam.saved}\\index.html`).catch(() => undefined)
+      delete fam.saved
+    }
+  }
   await saveLedger($, dir, ledger)
   await carry($, ['set', sid, 'done'])
   if (rows.length || problems.length) {
     const note = [
-      '[Hotswitch] This session was moved to another Claude account. Artifacts of the old account were published again here; use the new links from now on:',
+      '[Hotswitch] This session was moved to another Claude account. Its artifacts were published again here (or brought up to date); use these links from now on:',
       ...rows,
       ...(problems.length ? ['Not carried over:', ...problems] : []),
     ].join('\n')
@@ -1003,7 +1046,12 @@ export const register: Register = on => {
     await update($, open, () => false)
     await update($, confirmRemove, () => '')
     void identify($)
-    void resumeCarry($)
+    // a restore that fails part way says so instead of showing "restoring …" forever; its ledger
+    // and phase stay, so it picks up again the next time the session opens
+    void resumeCarry($).catch(async (err: unknown) => {
+      const { locale } = await read($, accounts)
+      await update($, status, () => tr(locale, 'startFailed', { code: 1, detail: String(err).slice(0, 200) }))
+    })
     return started
   })
 
