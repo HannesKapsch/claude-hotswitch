@@ -777,10 +777,27 @@ type Family = { title: string; copies: Record<string, Copy>; saved?: string; pen
 type Ledger = { v: 1; artifacts: Family[]; files: { path: string; sentTo: string[] }[] }
 type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean; title?: string }
 
-// The title of a session moved here, set again on its first message (title-hook.ps1 sets it when
-// the session starts; this covers a start the hook missed). Claude Code does not read titles a
-// conversation got under another account, so Remote Control would name it "Chat on <PC>".
-let pendingTitle: string | undefined
+// The title of a session moved here. Claude Code does not read titles a conversation got under
+// another account, so Remote Control would name it "Chat on <PC>" or after its next message.
+// title-hook.ps1 gives it back when the session starts (Claude Code's SessionStart hook); the
+// plugin gives it back again on the first message after each load, in case that start was missed.
+// The script decides: none once the title was changed since, or the note is old.
+let titleLookup: Promise<string | undefined> | undefined
+
+async function lookUpTitle($: Engine): Promise<string | undefined> {
+  const sid = await $.session.id()
+  const { transcriptPath } = await $.session.info()
+  const r = await $.process.run(
+    [PS, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath($, 'title-hook.ps1'), sid, transcriptPath || ''],
+    { timeoutMs: 20000 },
+  )
+  try {
+    const t = (JSON.parse(r.stdout.trim() || '{}') as { hookSpecificOutput?: { sessionTitle?: unknown } }).hookSpecificOutput?.sessionTitle
+    return typeof t === 'string' && t.trim() ? t.trim() : undefined
+  } catch {
+    return undefined
+  }
+}
 
 async function carry($: Engine, args: string[]) {
   return script($, ['carry', ...args])
@@ -940,7 +957,6 @@ async function transfer($: Engine, target: string): Promise<string> {
 async function resumeCarry($: Engine): Promise<void> {
   const sid = await $.session.id()
   const st = await carryStatus($, sid)
-  if (st.title) pendingTitle = st.title
   if ((st.phase !== 'exported' && st.phase !== 'importing') || !st.isTarget || !st.dir || !st.to) return
   await carry($, ['set', sid, 'importing'])
   const { locale } = await read($, accounts)
@@ -1052,6 +1068,7 @@ export const register: Register = on => {
     await update($, open, () => false)
     await update($, confirmRemove, () => '')
     void identify($)
+    titleLookup = lookUpTitle($).catch(() => undefined)
     // a restore that fails part way says so instead of showing "restoring …" forever; its ledger
     // and phase stay, so it picks up again the next time the session opens
     void resumeCarry($).catch(async (err: unknown) => {
@@ -1061,14 +1078,15 @@ export const register: Register = on => {
     return started
   })
 
-  // a moved session's first message: give it back its title (see pendingTitle)
+  // a moved session's first message after each load: give it back its title (see titleLookup)
   on('classic.UserPromptSubmit', async ($, e, next) => {
     const r = await next(e)
-    const title = pendingTitle
-    if (!title || r.block) return r
-    pendingTitle = undefined
-    void $.session.id().then(sid => carry($, ['title-done', sid])).catch(() => undefined)
-    return { ...r, sessionTitle: r.sessionTitle ?? title }
+    const lookup = titleLookup
+    if (!lookup || r.block || r.sessionTitle) return r
+    titleLookup = undefined
+    // never hold a message up for long: without an answer in 3 s the start hook has to do
+    const title = await Promise.race([lookup, $.clock.sleep(3000).then(() => undefined)])
+    return title ? { ...r, sessionTitle: title } : r
   })
 
   on('command.run', { command: 'account' }, async ($, e) => {

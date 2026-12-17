@@ -222,6 +222,21 @@ Check 'hook: sets the session title'          ($hj.hookSpecificOutput.hookEventN
 Check 'hook: output is ASCII'                (($hk -join '') -match '\\u00fc' -and ($hk -join '') -notmatch '[^\x00-\x7F]')
 $hk2 = '{"session_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee","source":"resume"}' | & $PS5 -NoProfile -ExecutionPolicy Bypass -File $H
 Check 'hook: other sessions get nothing'     (-not ($hk2 -join '').Trim() -and $LASTEXITCODE -eq 0)
+# the plugin's way in (arguments), with the transcript: kept while the title is unchanged
+$tr = Join-Path $T 'title-test.jsonl'
+[IO.File]::WriteAllLines($tr, [string[]]@(('{"type":"custom-title","customTitle":"' + $uml + '","sessionId":"' + $cli + '"}'), '{"type":"user"}'), (New-Object Text.UTF8Encoding $false))
+$ha = & $PS5 -NoProfile -ExecutionPolicy Bypass -File $H $cli $tr
+Check 'hook (plugin): title while unchanged'  ((($ha -join '') | ConvertFrom-Json).hookSpecificOutput.sessionTitle -eq $uml -and (Test-Path $tf))
+Check 'hook: note kept for later starts'      (Test-Path $tf)
+# renamed since: that name stands, the note is dropped
+[IO.File]::AppendAllText($tr, ('{"type":"custom-title","customTitle":"Renamed","sessionId":"' + $cli + '"}' + "`n"))
+$hr = & $PS5 -NoProfile -ExecutionPolicy Bypass -File $H $cli $tr
+Check 'hook: renamed since -> nothing'        (-not ($hr -join '').Trim() -and -not (Test-Path $tf))
+# an old note is dropped
+New-Item -ItemType Directory -Force (Split-Path $tf) | Out-Null; [IO.File]::WriteAllText($tf, 'Old', (New-Object Text.UTF8Encoding $false)); (Get-Item $tf).LastWriteTime = (Get-Date).AddDays(-20)
+$ho = & $PS5 -NoProfile -ExecutionPolicy Bypass -File $H $cli
+Check 'hook: old note dropped'                (-not ($ho -join '').Trim() -and -not (Test-Path $tf))
+New-Item -ItemType Directory -Force (Split-Path $tf) | Out-Null; [IO.File]::WriteAllText($tf, 'Work', (New-Object Text.UTF8Encoding $false))
 Run5 carry title-done $cli
 Check 'title-done: note and folder removed'  ($code -eq 0 -and -not (Test-Path (Join-Path $T 'state\titles')))
 $hk3 = ('{"session_id":"' + $cli + '","source":"resume"}') | & $PS5 -NoProfile -ExecutionPolicy Bypass -File $H

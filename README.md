@@ -97,7 +97,7 @@ Sessions are shared between accounts: the transcript lives in `~/.claude/project
 - The button appears in a **Code session after its first message**, not on the empty start screen.
 - Normal claude.ai chats are not Claude Code sessions and cannot be transferred.
 - **Remote Control history stays with the old account:** after a transfer, other devices show only the messages from then on (Claude's own safeguard between accounts).
-- **The title comes along to Remote Control:** Claude Code does not read titles a conversation got under another account, so Remote Control would name a moved session "Chat on <PC>" or after its next message. Hotswitch notes the title on transfer and sets it again through Claude Code's own rename path: a `SessionStart` hook (`scripts/title-hook.ps1`, runs only for resumed sessions and exits at once unless a title waits) and, as a fallback, the session's first message.
+- **The title comes along to Remote Control:** Claude Code does not read titles a conversation got under another account, so Remote Control would name a moved session "Chat on <PC>" or after its next message. Hotswitch notes the title on transfer and sets it again through Claude Code's own rename path: a `SessionStart` hook (`scripts/title-hook.ps1`, exits at once unless a title waits) on every start of the session, and again on the first message after each start. So it also comes back when Remote Control is turned on later. Once the title is changed (by you or the app), or after 14 days, Hotswitch leaves it alone.
 - Carried-over artifacts get **new links** in the new account. An artifact edited after it was carried updates the other account's copy on the next transfer. Only the page is carried: multi-file artifacts (own CSS/JS/image files), an artifact's icon, database and capabilities are not – the note in the chat lists what was left out.
 - Built on undocumented internals of Claude Desktop: an update can break it. Please open an issue.
 
@@ -115,7 +115,7 @@ Add `-RemoveSavedLogins` to also delete `%USERPROFILE%\.claude-hotswitch` (and t
 pwsh -NoProfile -File tests/run-tests.ps1
 ```
 
-71 checks on fake data (dummy tokens, a fake `config.json`, a fake transcript and session entries): switching, signing in by hand, unsaved accounts with equal names, broken saved logins, rollback after a failure mid-switch, the run lock, transfers, deleting, labels, an empty start, the carry-over scan and its steps, carrying the session entry, the organization and the title, log size. The plugin itself is `hooks/register.tsx`; texts are in `i18n/` (English source `en.json`, all languages `all.json`, embedded between `BEGIN STRINGS` / `END STRINGS`).
+75 checks on fake data (dummy tokens, a fake `config.json`, a fake transcript and session entries): switching, signing in by hand, unsaved accounts with equal names, broken saved logins, rollback after a failure mid-switch, the run lock, transfers, deleting, labels, an empty start, the carry-over scan and its steps, carrying the session entry, the organization and the title, log size. The plugin itself is `hooks/register.tsx`; texts are in `i18n/` (English source `en.json`, all languages `all.json`, embedded between `BEGIN STRINGS` / `END STRINGS`).
 
 ## Keywords
 
