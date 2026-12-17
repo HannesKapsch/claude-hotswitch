@@ -313,6 +313,18 @@ function Copy-SessionEntry($cliId, $fromUuid, $toUuid, $toOrg) {
     }
   }
   Log "Session entry carried to the target account ($org\$($src.Name))."
+  Save-PendingTitle $cliId "$($node['title'])"
+}
+
+# Claude Code does not read a conversation's earlier titles when it came from another account, so
+# a Remote Control session started there is named "Chat on <PC>" or after the next message. The
+# title is noted here and set again through Claude Code's own rename path (the hook's
+# sessionTitle) when the session starts in the new account; nothing else of the old account is used.
+function Save-PendingTitle($cliId, $title) {
+  if (-not $title.Trim()) { return }
+  $dir = Join-Path $Root 'titles'
+  New-Item -ItemType Directory -Force $dir | Out-Null
+  Write-TextFile (Join-Path $dir "$($cliId.ToLower()).txt") $title.Trim()
 }
 
 function Backup-Once {
@@ -432,14 +444,31 @@ try {
         }
         'status' {
           $dir = Carry-Dir "$($Rest[0])"
+          $tf = Join-Path $Root ("titles\" + "$($Rest[0])".ToLower() + '.txt')
+          $title = if (Test-Path $tf) { [IO.File]::ReadAllText($tf).Trim() } else { '' }
           $sf = Join-Path $dir 'state.json'
-          if (-not (Test-Path $sf)) { Out-Json ([ordered]@{}); break }
+          if (-not (Test-Path $sf)) {
+            if ($title) { Out-Json ([ordered]@{ title = $title }) } else { Out-Json ([ordered]@{}) }
+            break
+          }
           $st = [IO.File]::ReadAllText($sf) | ConvertFrom-Json
-          Out-Json ([ordered]@{
+          $out = [ordered]@{
             phase = $st.phase; target = $st.target; dir = $dir; from = $st.from; to = $st.to
             manifest = (Test-Path (Join-Path $dir 'manifest.json'))
             isTarget = ($st.to -and $st.to -eq (Get-Uuid $Config))
-          })
+          }
+          if ($title) { $out.title = $title }
+          Out-Json $out
+        }
+        'title-done' {
+          # the moved session's title has been set again in the new account
+          [void](Carry-Dir "$($Rest[0])")
+          $tdir = Join-Path $Root 'titles'
+          $tf = Join-Path $tdir ("$($Rest[0])".ToLower() + '.txt')
+          if (Test-Path $tf) { Remove-Item $tf -Force }
+          # the folder only exists while a title waits: the start hook checks it before anything else
+          if ((Test-Path $tdir) -and -not (Get-ChildItem $tdir -Force)) { Remove-Item $tdir -Force }
+          Write-Output 'done'
         }
         'set' {
           $dir = Carry-Dir "$($Rest[0])"

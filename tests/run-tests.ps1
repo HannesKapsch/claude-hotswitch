@@ -208,6 +208,24 @@ Check 'replaced entry kept aside'           (@(Get-ChildItem (Join-Path $T 'stat
 Check 'source entry untouched'               (Test-Path (Join-Path $srcDir 'local_src.json'))
 Check 'switched, org of B in config'         ((Login-Now) -eq 'tc2-B' -and (Cfg).lastActiveOrgUuid -eq $O.B)
 Check 'opens the resume link'                ($out -match "claude://resume\?session=$cli")
+$tf = Join-Path $T "state\titles\$cli.txt"
+Check 'title noted for the new account'      ((Test-Path $tf) -and [IO.File]::ReadAllText($tf) -eq 'Work')
+Run5 carry status $cli
+Check 'status reports the title'             ($code -eq 0 -and ($out | ConvertFrom-Json).title -eq 'Work')
+# the start hook hands the title to Claude Code; non-ASCII arrives escaped
+$uml = 'Pr' + [char]0xFC + 'fung'
+[IO.File]::WriteAllText($tf, $uml, (New-Object Text.UTF8Encoding $false))
+$H = Join-Path $PSScriptRoot '..\scripts\title-hook.ps1'
+$hk = ('{"session_id":"' + $cli + '","source":"resume"}') | & $PS5 -NoProfile -ExecutionPolicy Bypass -File $H
+$hj = ($hk -join '') | ConvertFrom-Json
+Check 'hook: sets the session title'          ($hj.hookSpecificOutput.hookEventName -eq 'SessionStart' -and $hj.hookSpecificOutput.sessionTitle -eq $uml)
+Check 'hook: output is ASCII'                (($hk -join '') -match '\\u00fc' -and ($hk -join '') -notmatch '[^\x00-\x7F]')
+$hk2 = '{"session_id":"eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee","source":"resume"}' | & $PS5 -NoProfile -ExecutionPolicy Bypass -File $H
+Check 'hook: other sessions get nothing'     (-not ($hk2 -join '').Trim() -and $LASTEXITCODE -eq 0)
+Run5 carry title-done $cli
+Check 'title-done: note and folder removed'  ($code -eq 0 -and -not (Test-Path (Join-Path $T 'state\titles')))
+$hk3 = ('{"session_id":"' + $cli + '","source":"resume"}') | & $PS5 -NoProfile -ExecutionPolicy Bypass -File $H
+Check 'hook: nothing once the title is set'   (-not ($hk3 -join '').Trim() -and $LASTEXITCODE -eq 0)
 Run transfer account1 'dddddddd-dddd-4ddd-8ddd-dddddddddddd'
 Check 'unknown session: switch still works'  ($code -eq 0 -and (Login-Now) -eq 'tc2-A')
 # a profile saved before 1.2.0 has no organization: the switch must not remove the app's own

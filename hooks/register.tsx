@@ -775,7 +775,12 @@ type Copy = { slug: string; url: string; version?: string }
 // while a copy still has to be made (`pendingFor`) or brought up to date (`updateFor`).
 type Family = { title: string; copies: Record<string, Copy>; saved?: string; pendingFor?: string; updateFor?: string; error?: string }
 type Ledger = { v: 1; artifacts: Family[]; files: { path: string; sentTo: string[] }[] }
-type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean }
+type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean; title?: string }
+
+// The title of a session moved here, set again on its first message (title-hook.ps1 sets it when
+// the session starts; this covers a start the hook missed). Claude Code does not read titles a
+// conversation got under another account, so Remote Control would name it "Chat on <PC>".
+let pendingTitle: string | undefined
 
 async function carry($: Engine, args: string[]) {
   return script($, ['carry', ...args])
@@ -935,6 +940,7 @@ async function transfer($: Engine, target: string): Promise<string> {
 async function resumeCarry($: Engine): Promise<void> {
   const sid = await $.session.id()
   const st = await carryStatus($, sid)
+  if (st.title) pendingTitle = st.title
   if ((st.phase !== 'exported' && st.phase !== 'importing') || !st.isTarget || !st.dir || !st.to) return
   await carry($, ['set', sid, 'importing'])
   const { locale } = await read($, accounts)
@@ -1053,6 +1059,16 @@ export const register: Register = on => {
       await update($, status, () => tr(locale, 'startFailed', { code: 1, detail: String(err).slice(0, 200) }))
     })
     return started
+  })
+
+  // a moved session's first message: give it back its title (see pendingTitle)
+  on('classic.UserPromptSubmit', async ($, e, next) => {
+    const r = await next(e)
+    const title = pendingTitle
+    if (!title || r.block) return r
+    pendingTitle = undefined
+    void $.session.id().then(sid => carry($, ['title-done', sid])).catch(() => undefined)
+    return { ...r, sessionTitle: r.sessionTitle ?? title }
   })
 
   on('command.run', { command: 'account' }, async ($, e) => {
