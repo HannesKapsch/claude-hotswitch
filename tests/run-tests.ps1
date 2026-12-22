@@ -192,7 +192,7 @@ Reset; Login A; Who Alex; Run new; Login B; Who Sam; Run use account1   # accoun
 Check 'org of A back in config'              ((Cfg).lastActiveOrgUuid -eq $O.A)
 $cli = 'cccccccc-dddd-4eee-8fff-000000000001'
 $srcDir = Join-Path $T "data\claude-code-sessions\$($U.A)\$($O.A)"; New-Item -ItemType Directory -Force $srcDir | Out-Null
-$srcEntry = [ordered]@{ sessionId = 'local_src'; cliSessionId = $cli; title = 'Work'; effort = 'high'; turnBoxDeclared = $true; turnBoxMounted = $true; isStarred = $true; bridgeSessionIds = @('br-A'); promptAppendSnapshot = @{ append = 'desktop rules' }; isArchived = $false }
+$srcEntry = [ordered]@{ sessionId = 'local_src'; cliSessionId = $cli; title = 'Work'; titleSource = 'auto'; effort = 'high'; turnBoxDeclared = $true; turnBoxMounted = $true; isStarred = $true; bridgeSessionIds = @('br-A'); promptAppendSnapshot = @{ append = 'desktop rules' }; isArchived = $false }
 [IO.File]::WriteAllText((Join-Path $srcDir 'local_src.json'), ($srcEntry | ConvertTo-Json -Depth 5))
 $dstDir = Join-Path $T "data\claude-code-sessions\$($U.B)\$($O.B)"; New-Item -ItemType Directory -Force $dstDir | Out-Null
 $bare = [ordered]@{ sessionId = "local_$cli"; cliSessionId = $cli; fromCliTranscript = $true; bridgeSessionIds = @('br-B'); promptAppendSnapshot = @{ append = '' } }
@@ -202,6 +202,7 @@ $carried = Join-Path $dstDir 'local_src.json'
 Check 'full entry now in the target account' (Test-Path $carried)
 $ce = if (Test-Path $carried) { Get-Content $carried -Raw | ConvertFrom-Json } else { $null }
 Check 'desktop state kept (task list, effort)' ($ce.turnBoxDeclared -eq $true -and $ce.effort -eq 'high' -and $ce.promptAppendSnapshot.append -eq 'desktop rules')
+Check 'carried title is marked as settled'   ($ce.title -eq 'Work' -and $ce.titleSource -eq 'user' -and $ce.titleSetAtMs -gt 0)
 Check 'target Remote Control link kept'      (@($ce.bridgeSessionIds) -contains 'br-B' -and -not (@($ce.bridgeSessionIds) -contains 'br-A'))
 Check 'bare import replaced'                 (-not (Test-Path (Join-Path $dstDir "local_$cli.json")))
 Check 'replaced entry kept aside'           (@(Get-ChildItem (Join-Path $T 'state\replaced-sessions') -Recurse -Filter "*local_$cli.json" -ErrorAction SilentlyContinue).Count -eq 1)
@@ -274,6 +275,14 @@ $c1 = ($out | ConvertFrom-Json).catchup
 Run5 carry set $cli caught-up
 Run5 carry status $cli
 Check 'catch-up: due after begin, once'       ($c1 -eq $true -and ($out | ConvertFrom-Json).catchup -eq $false -and ($out | ConvertFrom-Json).phase -eq 'export')
+Run5 carry seen $cli
+Run5 carry status $cli
+$d1 = ($out | ConvertFrom-Json).due
+$seenF = Get-ChildItem $env:HOTSWITCH_TEST -Recurse -Filter "$cli.txt" | Where-Object { $_.Directory.Name -eq 'seen' } | Select-Object -First 1
+[IO.File]::WriteAllText($seenF.FullName, '00000000-0000-4000-8000-00000000dead')
+Run5 carry status $cli
+Check 'due: only under another account'       (-not $d1 -and ($out | ConvertFrom-Json).due -eq $true)
+Remove-Item $seenF.FullName
 Check 'history: no tool output or meta text'  ($hist -and $hist -notmatch 'TOOLOUTPUT|METALINE|HIDDEN')
 
 Write-Host '13. the log stays small'

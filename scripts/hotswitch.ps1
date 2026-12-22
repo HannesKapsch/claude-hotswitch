@@ -299,6 +299,12 @@ function Copy-SessionEntry($cliId, $fromUuid, $toUuid, $toOrg) {
     foreach ($k in $AccountBoundFields) { if ($old.ContainsKey($k)) { $node[$k] = $old[$k].DeepClone() } }
   }
   $node['isArchived'] = $false
+  # A title marked as generated is only a suggestion to Claude Code when Remote Control connects, so
+  # the phone showed "Chat on <PC>". The carried title is settled: mark it like one you chose.
+  if ("$($node['title'])".Trim()) {
+    $node['titleSource'] = 'user'
+    $node['titleSetAtMs'] = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  }
   $dstDir = Join-Path $toDir $org
   New-Item -ItemType Directory -Force $dstDir | Out-Null
   $dst = Join-Path $dstDir $src.Name
@@ -369,6 +375,7 @@ try {
       #                                           readable thinking (no tool output) to history.md, prints its path
       #   carry begin  <session-id> <account>  -> starts an export to <account>, prints the folder
       #   carry status <session-id>            -> {"phase","dir","isTarget",...} or {}
+      #   carry seen   <session-id>            -> remembers that Claude answered it under this account
       #   carry set    <session-id> <phase>    -> export | exported | importing | done
       $sub = "$Name".ToLower()
       $carryRoot = Join-Path $Root 'carry'
@@ -497,21 +504,38 @@ try {
           Write-TextFile (Join-Path $dir 'state.json') (ConvertTo-Json -InputObject $state)
           Write-Output $dir
         }
+        'seen' {
+          # which account Claude last answered this session under. Opened under another one later -
+          # moved, or switched from a different chat - Claude has to catch up (see 'due' in status).
+          [void](Carry-Dir "$($Rest[0])")   # checks the id
+          $seenDir = Join-Path $Root 'seen'
+          New-Item -ItemType Directory -Force $seenDir | Out-Null
+          Get-ChildItem $seenDir -Filter '*.txt' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-60) } | Remove-Item -Force -ErrorAction SilentlyContinue
+          Write-TextFile (Join-Path $seenDir ("$($Rest[0])".ToLower() + '.txt')) "$(Get-Uuid $Config)"
+        }
         'status' {
           $dir = Carry-Dir "$($Rest[0])"
           $tf = Join-Path $Root ("titles\" + "$($Rest[0])".ToLower() + '.txt')
           $title = if (Test-Path $tf) { [IO.File]::ReadAllText($tf).Trim() } else { '' }
           $sf = Join-Path $dir 'state.json'
+          $me = Get-Uuid $Config
+          $seenF = Join-Path $Root ("seen\" + "$($Rest[0])".ToLower() + '.txt')
+          $seen = if (Test-Path $seenF) { [IO.File]::ReadAllText($seenF).Trim() } else { '' }
+          $isElsewhere = [bool]($seen -and $me -and $seen -ne $me)
           if (-not (Test-Path $sf)) {
-            if ($title) { Out-Json ([ordered]@{ title = $title }) } else { Out-Json ([ordered]@{}) }
+            $out = [ordered]@{}
+            if ($title) { $out.title = $title }
+            if ($isElsewhere) { $out.due = $true }
+            Out-Json $out
             break
           }
           $st = [IO.File]::ReadAllText($sf) | ConvertFrom-Json
           $out = [ordered]@{
             phase = $st.phase; target = $st.target; dir = $dir; from = $st.from; to = $st.to
             manifest = (Test-Path (Join-Path $dir 'manifest.json'))
-            isTarget = ($st.to -and $st.to -eq (Get-Uuid $Config))
+            isTarget = ($st.to -and $st.to -eq $me)
             catchup = ($st.catchup -eq $true)
+            due = [bool]($isElsewhere -or ($st.catchup -eq $true -and $st.to -and $st.to -eq $me))
           }
           if ($title) { $out.title = $title }
           Out-Json $out

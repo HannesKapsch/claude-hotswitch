@@ -21,7 +21,7 @@ const open = atom({ plugin: 'hotswitch', key: 'open' } as const, false, { shape:
 const confirmRemove = atom({ plugin: 'hotswitch', key: 'confirmRemove' } as const, '', { shape: 'confirm-remove-1' })
 
 // what "Transfer this session" is doing, drawn as a bar above the prompt; null when nothing is
-const progress = atom({ plugin: 'hotswitch', key: 'progress' } as const, null, { shape: 'progress-1' })
+const progress = atom({ plugin: 'hotswitch', key: 'progress' } as const, null, { shape: 'progress-2' })
 
 // ---- texts in the app's language (Settings > Language); translated by Haiku from i18n/en.json ----
 // BEGIN STRINGS
@@ -833,12 +833,12 @@ type Copy = { slug: string; url: string; version?: string }
 // while a copy still has to be made (`pendingFor`) or brought up to date (`updateFor`).
 type Family = { title: string; copies: Record<string, Copy>; saved?: string; pendingFor?: string; updateFor?: string; error?: string }
 type Ledger = { v: 1; artifacts: Family[]; files: { path: string; sentTo: string[] }[] }
-type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean; catchup?: boolean; title?: string }
+type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean; catchup?: boolean; due?: boolean; title?: string }
 
 // The title of a session moved here. Claude Code does not read titles a conversation got under
 // another account, so Remote Control would name it "Chat on <PC>" or after its next message.
 // title-hook.ps1 gives it back when the session starts (Claude Code's SessionStart hook); the
-// plugin gives it back again on the first message after each load, in case that start was missed.
+// plugin gives it back again with each message, for a Remote Control link that came up in between.
 // The script decides: none once the title was changed since, or the note is old.
 let titleLookup: Promise<string | undefined> | undefined
 
@@ -861,11 +861,18 @@ async function carry($: Engine, args: string[]) {
   return script($, ['carry', ...args])
 }
 
-async function showProgress($: Engine, key: Key, value?: number, max?: number, vars?: Record<string, string | number>) {
+// Each step has its share of the whole, so the bar always moves forward: [from, to] in percent
+const SHARE: Partial<Record<Key, [number, number]>> = {
+  prepCheck: [10, 10], exporting: [20, 85], restarting: [95, 95],
+  prepHistory: [30, 30], importing: [50, 90], prepReady: [100, 100],
+}
+async function showProgress($: Engine, key: Key, value = 0, max = 0, vars?: Record<string, string | number>) {
   const { locale } = await read($, accounts)
   const label = tr(locale, key, vars)
+  const [from, to] = SHARE[key] ?? [50, 50]
+  const percent = Math.round(from + (max > 0 ? (to - from) * Math.min(1, value / max) : 0))
   await update($, status, () => label)
-  await update($, progress, () => ({ label, value: value ?? -1, max: max ?? 0 }))
+  await update($, progress, () => ({ label, percent }))
 }
 
 async function carryStatus($: Engine, sid: string): Promise<CarryStatus> {
@@ -1044,6 +1051,7 @@ async function stopProgress($: Engine): Promise<void> {
 // and its account ids stay untouched.
 let catchUpText = '' // prepared when the session opened, for the first message
 let isCaughtUp = false // nothing (more) to hand over in this session
+let isSeen = false // the account this session runs under is on record
 
 async function prepareCatchUp($: Engine): Promise<string> {
   const sid = await $.session.id()
@@ -1056,7 +1064,7 @@ async function prepareCatchUp($: Engine): Promise<string> {
   const file = h?.exitCode === 0 ? h.stdout.trim() : ''
   const recent = file ? await $.fs.read(file.replace(/history\.md$/, 'recent.md')).catch(() => '') : ''
   return [
-    '[Hotswitch] This session was moved to another Claude account of the same user. It is the same conversation, but the API no longer gives you your thinking from before the move.',
+    '[Hotswitch] This session was moved to another Claude account of the same user. It is the same conversation, but the API does not give you the thinking you had under the other account.',
     file
       ? `The whole record - every message, also compacted ones, with your earlier thinking (marked [thinking]) - is in ${file}. Do not read all of it. Search it for the topic at hand (file names, terms, "## User") before you decide something that was already considered, redo something, or rely on a detail you are not sure of.`
       : 'Before you decide something that was already considered, go back over the conversation.',
@@ -1067,7 +1075,7 @@ async function prepareCatchUp($: Engine): Promise<string> {
 // when the moved session opens: get it ready while the user reads, so the first message need not wait
 async function openMoved($: Engine): Promise<void> {
   const st = await carryStatus($, await $.session.id())
-  if (!st.isTarget || !st.catchup) {
+  if (!st.due) {
     isCaughtUp = true
     return
   }
@@ -1237,36 +1245,40 @@ export const register: Register = on => {
   // that is ready, it is prepared right here and the message waits: the time a hook spends in
   // calls does not count against its budget, waiting for another task's promise would.
   on('prompt.submit', async ($, e, next) => {
-    if (isCaughtUp) return next(e)
+    if (isCaughtUp && isSeen) return next(e)
     const sid = await $.session.id()
-    if (!catchUpText) {
-      const st = await carryStatus($, sid)
-      if (!st.isTarget || !st.catchup) {
+    if (!isCaughtUp && !catchUpText) {
+      if ((await carryStatus($, sid)).due) {
+        await showProgress($, 'prepHistory')
+        catchUpText = await prepareCatchUp($)
+      } else {
         isCaughtUp = true
-        return next(e)
       }
-      await showProgress($, 'prepHistory')
-      catchUpText = await prepareCatchUp($)
     }
-    const r = await next({ ...e, context: [...(e.context ?? []), catchUpText] })
+    const given = isCaughtUp ? '' : catchUpText
+    const r = await next(given ? { ...e, context: [...(e.context ?? []), given] } : e)
     // a command may answer without asking Claude, and a dropped message never arrived: keep it then
-    if (r.drop === undefined && !e.command) {
-      isCaughtUp = true
-      catchUpText = ''
-      await carry($, ['set', sid, 'caught-up'])
-      if ((await read($, progress))?.label !== undefined) await update($, progress, () => null)
+    if (r.drop !== undefined || e.command) return r
+    isCaughtUp = true
+    isSeen = true
+    catchUpText = ''
+    if (given) {
+      await carry($, ['set', sid, 'caught-up']).catch(() => undefined) // no transfer on record: fine
+      if ((await read($, progress)) !== null) await update($, progress, () => null)
     }
+    void carry($, ['seen', sid]).catch(() => undefined)
     return r
   })
 
-  // a moved session's first message after each load: give it back its title (see titleLookup)
+  // A moved session gets its title back with every message, not just the first: Remote Control can be
+  // turned on at any time later. Looked up again each time, so a new name of yours stands.
   on('classic.UserPromptSubmit', async ($, e, next) => {
     const r = await next(e)
     const lookup = titleLookup
     if (!lookup || r.block || r.sessionTitle) return r
-    titleLookup = undefined
     // never hold a message up for long: without an answer in 3 s the start hook has to do
     const title = await Promise.race([lookup, $.clock.sleep(3000).then(() => undefined)])
+    titleLookup = title ? lookUpTitle($).catch(() => undefined) : undefined
     return title ? { ...r, sessionTitle: title } : r
   })
 
@@ -1337,19 +1349,21 @@ export const register: Register = on => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const below = await next(e)
     if (e.props.hasSurvey) return below
-    const { Box, Text, Button, Progress } = $.ui.resolve(e)
+    const { Box, Text, Button } = $.ui.resolve(e)
+    // drawn as a bar of its own: the app shows the Progress element as text only
+    const thickness = e.surface === 'terminal' ? 1 : 0.3
     const p = await read($, progress)
     const isOpen = await read($, open)
     if (!p && !isOpen) return below
     const bar = !p ? undefined : (
       <Box key="transfer-progress" flexDirection="column" paddingX={1}>
-        {p.max > 0 && p.value >= p.max ? (
-          <Text><Text color="claude" bold>✓ </Text>{p.label}</Text>
-        ) : p.max > 0 ? (
-          <Progress label={p.label} value={p.value} max={p.max} valueText={`${p.value} / ${p.max}`} color="claude" />
-        ) : (
-          <Progress label={p.label} color="claude" />
-        )}
+        <Box flexDirection="row" justifyContent="space-between" gap={1}>
+          <Text>{p.percent >= 100 ? <Text color="claude" bold>✓ </Text> : null}{p.label}</Text>
+          <Text dimColor>{`${p.percent} %`}</Text>
+        </Box>
+        <Box width="100%" height={thickness} backgroundColor="promptBorder">
+          <Box width={`${p.percent}%`} height={thickness} backgroundColor="claude" />
+        </Box>
       </Box>
     )
     if (!isOpen) {
