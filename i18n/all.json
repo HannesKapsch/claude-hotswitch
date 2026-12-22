@@ -34,7 +34,8 @@
     "exporting": "Saving {n} artifacts and files of this session for the other account …",
     "importing": "Restoring artifacts and files from the other account …",
     "restored": "Restored {a} artifacts and {f} files from the other account – the new links are noted in the chat.",
-    "resentCaption": "Sent again after moving this session from the other account"
+    "resentCaption": "Sent again after moving this session from the other account",
+    "handoff": "Claude is writing a handoff note, then the account switches. Press Transfer again to switch without it."
   },
   "de": {
     "title": "Konten",
@@ -71,7 +72,8 @@
     "exporting": "{n} Artefakte und Dateien dieser Sitzung werden für das andere Konto gespeichert …",
     "importing": "Artefakte und Dateien aus dem anderen Konto werden wiederhergestellt …",
     "restored": "{a} Artefakte und {f} Dateien aus dem anderen Konto wiederhergestellt – die neuen Links stehen im Chat.",
-    "resentCaption": "Nach dem Verschieben dieser Sitzung aus dem anderen Konto erneut gesendet"
+    "resentCaption": "Nach dem Verschieben dieser Sitzung aus dem anderen Konto erneut gesendet",
+    "handoff": "Claude schreibt noch eine Übergabe, danach wechselt das Konto. Erneut auf „Mitnehmen“ klicken, um ohne sie zu wechseln."
   },
   "fr": {
     "title": "Comptes",
@@ -108,7 +110,8 @@
     "exporting": "Enregistrement de {n} artefacts et fichiers de cette session pour l'autre compte …",
     "importing": "Restauration des artefacts et fichiers de l'autre compte …",
     "restored": "{a} artefacts et {f} fichiers restaurés depuis l'autre compte – les nouveaux liens sont indiqués dans la conversation.",
-    "resentCaption": "Renvoyé après le transfert de cette session depuis l'autre compte"
+    "resentCaption": "Renvoyé après le transfert de cette session depuis l'autre compte",
+    "handoff": "Claude rédige une note de passation, puis le compte change. Cliquez à nouveau sur le transfert pour changer sans elle."
   },
   "es": {
     "title": "Cuentas",
@@ -145,7 +148,8 @@
     "exporting": "Guardando {n} artefactos y archivos de esta sesión para la otra cuenta …",
     "importing": "Restaurando artefactos y archivos de la otra cuenta …",
     "restored": "Se restauraron {a} artefactos y {f} archivos de la otra cuenta – los nuevos enlaces se indican en el chat.",
-    "resentCaption": "Enviado de nuevo tras trasladar esta sesión desde la otra cuenta"
+    "resentCaption": "Enviado de nuevo tras trasladar esta sesión desde la otra cuenta",
+    "handoff": "Claude está escribiendo una nota de traspaso; después cambia la cuenta. Pulsa transferir otra vez para cambiar sin ella."
   },
   "it": {
     "title": "Account",
@@ -182,7 +186,8 @@
     "exporting": "Salvataggio di {n} artefatti e file di questa sessione per l'altro account …",
     "importing": "Ripristino di artefatti e file dall'altro account …",
     "restored": "Ripristinati {a} artefatti e {f} file dall'altro account – i nuovi link sono indicati nella chat.",
-    "resentCaption": "Inviato di nuovo dopo aver trasferito questa sessione dall'altro account"
+    "resentCaption": "Inviato di nuovo dopo aver trasferito questa sessione dall'altro account",
+    "handoff": "Claude sta scrivendo una nota di passaggio, poi cambia l'account. Premi di nuovo il trasferimento per cambiare senza."
   },
   "pt": {
     "title": "Contas",
@@ -219,7 +224,8 @@
     "exporting": "Salvando {n} artefatos e arquivos desta sessão para a outra conta …",
     "importing": "Restaurando artefatos e arquivos da outra conta …",
     "restored": "{a} artefatos e {f} arquivos restaurados da outra conta – os novos links estão indicados no chat.",
-    "resentCaption": "Enviado novamente após transferir esta sessão da outra conta"
+    "resentCaption": "Enviado novamente após transferir esta sessão da outra conta",
+    "handoff": "O Claude está escrevendo uma nota de passagem; depois a conta muda. Clique em transferir de novo para mudar sem ela."
   },
   "ja": {
     "title": "アカウント",
@@ -256,7 +262,8 @@
     "exporting": "このセッションの成果物とファイル {n} 件を、もう一方のアカウント用に保存しています …",
     "importing": "もう一方のアカウントから成果物とファイルを復元しています …",
     "restored": "もう一方のアカウントから成果物 {a} 件とファイル {f} 件を復元しました – 新しいリンクはチャットに記載しています。",
-    "resentCaption": "このセッションをもう一方のアカウントから移動した後に再送信"
+    "resentCaption": "このセッションをもう一方のアカウントから移動した後に再送信",
+    "handoff": "Claude が引き継ぎメモを書いています。完了後にアカウントが切り替わります。メモなしで切り替えるには、もう一度転送を押してください。"
   },
   "ko": {
     "title": "계정",
@@ -293,7 +300,8 @@
     "exporting": "이 세션의 아티팩트와 파일 {n}개를 다른 계정용으로 저장하는 중 …",
     "importing": "다른 계정의 아티팩트와 파일을 복원하는 중 …",
     "restored": "다른 계정에서 아티팩트 {a}개와 파일 {f}개를 복원했습니다 – 새 링크는 채팅에 표시되어 있습니다.",
-    "resentCaption": "이 세션을 다른 계정에서 옮긴 후 다시 전송됨"
+    "resentCaption": "이 세션을 다른 계정에서 옮긴 후 다시 전송됨",
+    "handoff": "Claude가 인계 메모를 작성 중이며, 끝나면 계정이 전환됩니다. 메모 없이 전환하려면 전송을 다시 누르세요."
   },
   "zh-CN": {
     "title": "账户",
@@ -330,7 +338,8 @@
     "exporting": "正在为另一个账户保存此会话的 {n} 个成果物和文件 …",
     "importing": "正在从另一个账户恢复成果物和文件 …",
     "restored": "已从另一个账户恢复 {a} 个成果物和 {f} 个文件 – 新链接已标注在对话中。",
-    "resentCaption": "将此会话从另一个账户迁移后重新发送"
+    "resentCaption": "将此会话从另一个账户迁移后重新发送",
+    "handoff": "Claude 正在撰写交接说明，完成后将切换账户。再次点击转移可跳过说明直接切换。"
   },
   "zh-TW": {
     "title": "帳戶",
@@ -367,7 +376,8 @@
     "exporting": "正在為另一個帳戶儲存此工作階段的 {n} 個成品與檔案 …",
     "importing": "正在從另一個帳戶還原成品與檔案 …",
     "restored": "已從另一個帳戶還原 {a} 個成品與 {f} 個檔案 – 新連結已標註在對話中。",
-    "resentCaption": "將此工作階段從另一個帳戶移轉後重新傳送"
+    "resentCaption": "將此工作階段從另一個帳戶移轉後重新傳送",
+    "handoff": "Claude 正在撰寫交接說明，完成後將切換帳號。再按一次轉移可略過說明直接切換。"
   },
   "hi": {
     "title": "खाते",
@@ -404,7 +414,8 @@
     "exporting": "इस सत्र की {n} आर्टिफ़ैक्ट और फ़ाइलें दूसरे खाते के लिए सहेजी जा रही हैं …",
     "importing": "दूसरे खाते से आर्टिफ़ैक्ट और फ़ाइलें पुनर्स्थापित की जा रही हैं …",
     "restored": "दूसरे खाते से {a} आर्टिफ़ैक्ट और {f} फ़ाइलें पुनर्स्थापित की गईं – नए लिंक चैट में दर्ज हैं।",
-    "resentCaption": "इस सत्र को दूसरे खाते से स्थानांतरित करने के बाद फिर से भेजा गया"
+    "resentCaption": "इस सत्र को दूसरे खाते से स्थानांतरित करने के बाद फिर से भेजा गया",
+    "handoff": "Claude हैंडओवर नोट लिख रहा है, उसके बाद खाता बदलेगा। इसके बिना बदलने के लिए ट्रांसफ़र फिर से दबाएँ।"
   },
   "id": {
     "title": "Akun",
@@ -441,7 +452,8 @@
     "exporting": "Menyimpan {n} artefak dan file sesi ini untuk akun lain …",
     "importing": "Memulihkan artefak dan file dari akun lain …",
     "restored": "{a} artefak dan {f} file dipulihkan dari akun lain – tautan baru dicatat di chat.",
-    "resentCaption": "Dikirim ulang setelah sesi ini dipindahkan dari akun lain"
+    "resentCaption": "Dikirim ulang setelah sesi ini dipindahkan dari akun lain",
+    "handoff": "Claude sedang menulis catatan serah terima, lalu akun akan berganti. Tekan transfer lagi untuk berganti tanpa catatan."
   },
   "nl": {
     "title": "Accounts",
@@ -478,7 +490,8 @@
     "exporting": "{n} artefacten en bestanden van deze sessie opslaan voor het andere account …",
     "importing": "Artefacten en bestanden uit het andere account herstellen …",
     "restored": "{a} artefacten en {f} bestanden hersteld uit het andere account – de nieuwe links staan in de chat.",
-    "resentCaption": "Opnieuw verzonden na het meenemen van deze sessie uit het andere account"
+    "resentCaption": "Opnieuw verzonden na het meenemen van deze sessie uit het andere account",
+    "handoff": "Claude schrijft een overdrachtsnotitie, daarna wisselt het account. Klik nogmaals op overzetten om zonder notitie te wisselen."
   },
   "pl": {
     "title": "Konta",
@@ -515,7 +528,8 @@
     "exporting": "Zapisywanie {n} artefaktów i plików tej sesji dla drugiego konta …",
     "importing": "Przywracanie artefaktów i plików z drugiego konta …",
     "restored": "Przywrócono {a} artefaktów i {f} plików z drugiego konta – nowe linki są zapisane w czacie.",
-    "resentCaption": "Wysłano ponownie po przeniesieniu tej sesji z drugiego konta"
+    "resentCaption": "Wysłano ponownie po przeniesieniu tej sesji z drugiego konta",
+    "handoff": "Claude pisze notatkę przekazania, potem konto się zmieni. Kliknij przeniesienie ponownie, aby przełączyć bez niej."
   },
   "ru": {
     "title": "Аккаунты",
@@ -552,7 +566,8 @@
     "exporting": "Сохранение {n} артефактов и файлов этой сессии для другого аккаунта …",
     "importing": "Восстановление артефактов и файлов из другого аккаунта …",
     "restored": "Восстановлено артефактов: {a}, файлов: {f} из другого аккаунта – новые ссылки отмечены в чате.",
-    "resentCaption": "Отправлено повторно после переноса этой сессии из другого аккаунта"
+    "resentCaption": "Отправлено повторно после переноса этой сессии из другого аккаунта",
+    "handoff": "Claude пишет заметку для передачи, затем аккаунт сменится. Нажмите перенос ещё раз, чтобы переключиться без неё."
   },
   "tr": {
     "title": "Hesaplar",
@@ -589,7 +604,8 @@
     "exporting": "Bu oturumdaki {n} yapıt ve dosya diğer hesap için kaydediliyor …",
     "importing": "Yapıtlar ve dosyalar diğer hesaptan geri yükleniyor …",
     "restored": "Diğer hesaptan {a} yapıt ve {f} dosya geri yüklendi – yeni bağlantılar sohbette belirtildi.",
-    "resentCaption": "Bu oturum diğer hesaptan taşındıktan sonra yeniden gönderildi"
+    "resentCaption": "Bu oturum diğer hesaptan taşındıktan sonra yeniden gönderildi",
+    "handoff": "Claude bir devir notu yazıyor, ardından hesap değişecek. Notsuz geçmek için aktarmaya tekrar basın."
   },
   "uk": {
     "title": "Облікові записи",
@@ -626,6 +642,7 @@
     "exporting": "Збереження {n} артефактів і файлів цієї сесії для іншого облікового запису …",
     "importing": "Відновлення артефактів і файлів з іншого облікового запису …",
     "restored": "Відновлено {a} артефактів і {f} файлів з іншого облікового запису – нові посилання позначено в чаті.",
-    "resentCaption": "Надіслано повторно після перенесення цієї сесії з іншого облікового запису"
+    "resentCaption": "Надіслано повторно після перенесення цієї сесії з іншого облікового запису",
+    "handoff": "Claude пише нотатку для передачі, потім акаунт зміниться. Натисніть перенесення ще раз, щоб перейти без неї."
   }
 }

@@ -59,4 +59,4 @@ The Accounts list's **Transfer this session** also carries the session's own art
 
 - Never print, copy or upload anything from `%USERPROFILE%\.claude-hotswitch\profiles` or Claude's `config.json` / `Network\Cookies`: they hold login tokens.
 - Do not decrypt tokens. Account names come from the UI (`scripts\whoami.ps1`, UI Automation).
-- Run the tests after changing a script: `pwsh -NoProfile -File tests\run-tests.ps1` (fake data only).
+- Run the tests after changing a script: `pwsh -NoProfile -File tests\run-tests.ps1` (fake data only). After changing the plugin: `claude plugin test .`

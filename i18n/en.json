@@ -33,5 +33,6 @@
   "exporting": "Saving {n} artifacts and files of this session for the other account …",
   "importing": "Restoring artifacts and files from the other account …",
   "restored": "Restored {a} artifacts and {f} files from the other account – the new links are noted in the chat.",
-  "resentCaption": "Sent again after moving this session from the other account"
+  "resentCaption": "Sent again after moving this session from the other account",
+  "handoff": "Claude is writing a handoff note, then the account switches. Press Transfer again to switch without it."
 }
