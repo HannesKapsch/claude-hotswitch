@@ -112,7 +112,7 @@ function Check-Name($n) {
 }
 function Write-TextFile($f, $text) {
   # write a temp file next to it, then swap it in: a crash never leaves half a file
-  $tmp = "$f.tmp"
+  $tmp = "$f.$PID.tmp"   # own name per process: two may write the same file at once
   [IO.File]::WriteAllText($tmp, $text, $Utf8)
   Move-Item -LiteralPath $tmp -Destination $f -Force
 }
@@ -441,6 +441,8 @@ try {
           $sb = New-Object Text.StringBuilder
           [void]$sb.AppendLine('# Conversation of this session with thinking, oldest first')
           [void]$sb.AppendLine('Messages and readable thinking in full (thinking is marked [thinking]), tool calls as one line each. Tool output is left out.')
+          $lastThoughts = New-Object System.Collections.Generic.List[string]
+          $room = 0
           $blob = [regex]'"data"\s*:\s*"[A-Za-z0-9+/=]{200,}"'
           foreach ($line in [IO.File]::ReadLines($t)) {
             if (-not $line.Contains('"message"')) { continue }
@@ -453,7 +455,13 @@ try {
             else {
               foreach ($b in @($c)) {
                 if ($b.type -eq 'text') { $parts.Add("$($b.text)") }
-                elseif ($b.type -eq 'thinking' -and "$($b.thinking)".Trim()) { $parts.Add("[thinking]`n$($b.thinking)`n[/thinking]") }
+                elseif ($b.type -eq 'thinking' -and "$($b.thinking)".Trim()) {
+                  $th = "$($b.thinking)".Trim()
+                  $parts.Add("[thinking]`n$th`n[/thinking]")
+                  if ($th.Length -gt 3000) { $th = $th.Substring(0, 3000) + ' ...' }
+                  $lastThoughts.Add($th); $room += $th.Length
+                  while ($room -gt 8000) { $room -= $lastThoughts[0].Length; $lastThoughts.RemoveAt(0) }
+                }
                 elseif ($b.type -eq 'image') { $parts.Add('(image)') }
                 elseif ($b.type -eq 'tool_use') {
                   $what = ''
@@ -470,7 +478,12 @@ try {
             [void]$sb.AppendLine().AppendLine("## $who $($j.timestamp)").AppendLine($text)
           }
           $hf = Join-Path $dir 'history.md'
-          Write-TextFile $hf $sb.ToString()
+          $all = $sb.ToString()
+          Write-TextFile $hf $all
+          # recent.md: only the latest thinking, short enough to go along with a message. The messages
+          # themselves are in the moved session anyway; everything else is looked up in history.md.
+          $recent = $lastThoughts -join "`n`n"
+          Write-TextFile (Join-Path $dir 'recent.md') $recent
           Write-Output $hf
         }
         'begin' {
@@ -480,7 +493,7 @@ try {
           $auth = Join-Path $Profiles "$target\auth.json"
           if (-not (Test-Path $auth)) { throw "No saved account '$target'." }
           New-Item -ItemType Directory -Force $dir | Out-Null
-          $state = [ordered]@{ phase = 'export'; target = $target; from = (Get-Uuid $Config); to = (Get-Uuid $auth); at = (Get-Date).ToString('s') }
+          $state = [ordered]@{ phase = 'export'; target = $target; from = (Get-Uuid $Config); to = (Get-Uuid $auth); at = (Get-Date).ToString('s'); catchup = $true }
           Write-TextFile (Join-Path $dir 'state.json') (ConvertTo-Json -InputObject $state)
           Write-Output $dir
         }
@@ -498,6 +511,7 @@ try {
             phase = $st.phase; target = $st.target; dir = $dir; from = $st.from; to = $st.to
             manifest = (Test-Path (Join-Path $dir 'manifest.json'))
             isTarget = ($st.to -and $st.to -eq (Get-Uuid $Config))
+            catchup = ($st.catchup -eq $true)
           }
           if ($title) { $out.title = $title }
           Out-Json $out
@@ -515,11 +529,12 @@ try {
         'set' {
           $dir = Carry-Dir "$($Rest[0])"
           $phase = "$($Rest[1])"
-          if ($phase -notin 'export', 'exported', 'importing', 'done') { throw "Invalid phase '$phase'." }
+          if ($phase -notin 'export', 'exported', 'importing', 'done', 'caught-up') { throw "Invalid phase '$phase'." }
           $sf = Join-Path $dir 'state.json'
           if (-not (Test-Path $sf)) { throw 'No transfer in progress for this session.' }
           $st = [IO.File]::ReadAllText($sf) | ConvertFrom-Json
-          $st.phase = $phase
+          # caught-up is not a step: Claude has been given the earlier conversation, once per move
+          if ($phase -eq 'caught-up') { $st | Add-Member catchup $false -Force } else { $st.phase = $phase }
           Write-TextFile $sf (ConvertTo-Json -InputObject $st)
           Write-Output $phase
         }

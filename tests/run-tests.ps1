@@ -262,6 +262,18 @@ Run5 carry history $cli $ht
 $hist = if ($code -eq 0) { [IO.File]::ReadAllText($out.Trim()) } else { '' }
 Check 'history: messages and tool calls'      ($hist -match 'please fix the lamp' -and $hist -match 'the lamp is fixed' -and $hist -match '- Read: lamp.txt')
 Check 'history: thinking kept, no signature'  ($hist -match '\[thinking\]\s+ATHOUGHT' -and $hist -notmatch 'SIG')
+Check 'history: latest thinking beside it'   ([IO.File]::ReadAllText((Join-Path (Split-Path $out.Trim()) 'recent.md')) -match 'ATHOUGHT')
+$big = 1..400 | ForEach-Object { '{"type":"assistant","timestamp":"t","message":{"content":[{"type":"thinking","thinking":"thought ' + $_ + ' ' + ('x' * 400) + '"},{"type":"text","text":"MESSAGE"}]}}' }
+[IO.File]::WriteAllLines($ht, [string[]]$big, (New-Object Text.UTF8Encoding $false))
+Run5 carry history $cli $ht
+$rec = [IO.File]::ReadAllText((Join-Path (Split-Path $out.Trim()) 'recent.md'))
+Check 'history: latest thinking stays short' ($rec.Length -le 8200 -and $rec -match 'thought 400 ' -and $rec -notmatch 'thought 1 |MESSAGE')
+Run5 carry begin $cli account2
+Run5 carry status $cli
+$c1 = ($out | ConvertFrom-Json).catchup
+Run5 carry set $cli caught-up
+Run5 carry status $cli
+Check 'catch-up: due after begin, once'       ($c1 -eq $true -and ($out | ConvertFrom-Json).catchup -eq $false -and ($out | ConvertFrom-Json).phase -eq 'export')
 Check 'history: no tool output or meta text'  ($hist -and $hist -notmatch 'TOOLOUTPUT|METALINE|HIDDEN')
 
 Write-Host '13. the log stays small'

@@ -20,6 +20,9 @@ const open = atom({ plugin: 'hotswitch', key: 'open' } as const, false, { shape:
 // the saved account whose removal is being asked about, '' when none
 const confirmRemove = atom({ plugin: 'hotswitch', key: 'confirmRemove' } as const, '', { shape: 'confirm-remove-1' })
 
+// what "Transfer this session" is doing, drawn as a bar above the prompt; null when nothing is
+const progress = atom({ plugin: 'hotswitch', key: 'progress' } as const, null, { shape: 'progress-1' })
+
 // ---- texts in the app's language (Settings > Language); translated by Haiku from i18n/en.json ----
 // BEGIN STRINGS
 const STRINGS = {
@@ -55,6 +58,9 @@ const STRINGS = {
     "removeYes": "Remove",
     "cancel": "Cancel",
     "removed": "“{name}” removed.",
+    "prepCheck": "Checking the chat …",
+    "prepHistory": "Preparing the earlier conversation for Claude …",
+    "prepReady": "Ready: Claude gets the earlier conversation with your next message.",
     "exporting": "Saving {n} artifacts and files of this session for the other account …",
     "importing": "Restoring artifacts and files from the other account …",
     "restored": "Restored {a} artifacts and {f} files from the other account – the new links are noted in the chat.",
@@ -92,6 +98,9 @@ const STRINGS = {
     "removeYes": "Entfernen",
     "cancel": "Abbrechen",
     "removed": "„{name}“ entfernt.",
+    "prepCheck": "Chat wird geprüft …",
+    "prepHistory": "Bisheriger Verlauf wird für Claude vorbereitet …",
+    "prepReady": "Bereit: Claude bekommt den bisherigen Verlauf mit deiner nächsten Nachricht.",
     "exporting": "{n} Artefakte und Dateien dieser Sitzung werden für das andere Konto gespeichert …",
     "importing": "Artefakte und Dateien aus dem anderen Konto werden wiederhergestellt …",
     "restored": "{a} Artefakte und {f} Dateien aus dem anderen Konto wiederhergestellt – die neuen Links stehen im Chat.",
@@ -129,6 +138,9 @@ const STRINGS = {
     "removeYes": "Retirer",
     "cancel": "Annuler",
     "removed": "« {name} » retiré.",
+    "prepCheck": "Vérification du chat …",
+    "prepHistory": "Préparation de la conversation précédente pour Claude …",
+    "prepReady": "Prêt : Claude recevra la conversation précédente avec votre prochain message.",
     "exporting": "Enregistrement de {n} artefacts et fichiers de cette session pour l'autre compte …",
     "importing": "Restauration des artefacts et fichiers de l'autre compte …",
     "restored": "{a} artefacts et {f} fichiers restaurés depuis l'autre compte – les nouveaux liens sont indiqués dans la conversation.",
@@ -166,6 +178,9 @@ const STRINGS = {
     "removeYes": "Quitar",
     "cancel": "Cancelar",
     "removed": "«{name}» quitada.",
+    "prepCheck": "Comprobando el chat …",
+    "prepHistory": "Preparando la conversación anterior para Claude …",
+    "prepReady": "Listo: Claude recibirá la conversación anterior con tu próximo mensaje.",
     "exporting": "Guardando {n} artefactos y archivos de esta sesión para la otra cuenta …",
     "importing": "Restaurando artefactos y archivos de la otra cuenta …",
     "restored": "Se restauraron {a} artefactos y {f} archivos de la otra cuenta – los nuevos enlaces se indican en el chat.",
@@ -203,6 +218,9 @@ const STRINGS = {
     "removeYes": "Rimuovi",
     "cancel": "Annulla",
     "removed": "«{name}» rimosso.",
+    "prepCheck": "Controllo della chat …",
+    "prepHistory": "Preparazione della conversazione precedente per Claude …",
+    "prepReady": "Pronto: Claude riceverà la conversazione precedente con il tuo prossimo messaggio.",
     "exporting": "Salvataggio di {n} artefatti e file di questa sessione per l'altro account …",
     "importing": "Ripristino di artefatti e file dall'altro account …",
     "restored": "Ripristinati {a} artefatti e {f} file dall'altro account – i nuovi link sono indicati nella chat.",
@@ -240,6 +258,9 @@ const STRINGS = {
     "removeYes": "Remover",
     "cancel": "Cancelar",
     "removed": "“{name}” removida.",
+    "prepCheck": "Verificando o chat …",
+    "prepHistory": "Preparando a conversa anterior para o Claude …",
+    "prepReady": "Pronto: o Claude receberá a conversa anterior com sua próxima mensagem.",
     "exporting": "Salvando {n} artefatos e arquivos desta sessão para a outra conta …",
     "importing": "Restaurando artefatos e arquivos da outra conta …",
     "restored": "{a} artefatos e {f} arquivos restaurados da outra conta – os novos links estão indicados no chat.",
@@ -277,6 +298,9 @@ const STRINGS = {
     "removeYes": "削除",
     "cancel": "キャンセル",
     "removed": "「{name}」を削除しました。",
+    "prepCheck": "チャットを確認しています …",
+    "prepHistory": "これまでの会話を Claude 用に準備しています …",
+    "prepReady": "準備完了：次のメッセージと一緒に、これまでの会話が Claude に渡されます。",
     "exporting": "このセッションの成果物とファイル {n} 件を、もう一方のアカウント用に保存しています …",
     "importing": "もう一方のアカウントから成果物とファイルを復元しています …",
     "restored": "もう一方のアカウントから成果物 {a} 件とファイル {f} 件を復元しました – 新しいリンクはチャットに記載しています。",
@@ -314,6 +338,9 @@ const STRINGS = {
     "removeYes": "삭제",
     "cancel": "취소",
     "removed": "“{name}”을(를) 삭제했습니다.",
+    "prepCheck": "채팅을 확인하는 중 …",
+    "prepHistory": "이전 대화를 Claude에게 전달하도록 준비하는 중 …",
+    "prepReady": "준비 완료: 다음 메시지와 함께 이전 대화가 Claude에게 전달됩니다.",
     "exporting": "이 세션의 아티팩트와 파일 {n}개를 다른 계정용으로 저장하는 중 …",
     "importing": "다른 계정의 아티팩트와 파일을 복원하는 중 …",
     "restored": "다른 계정에서 아티팩트 {a}개와 파일 {f}개를 복원했습니다 – 새 링크는 채팅에 표시되어 있습니다.",
@@ -351,6 +378,9 @@ const STRINGS = {
     "removeYes": "移除",
     "cancel": "取消",
     "removed": "已移除“{name}”。",
+    "prepCheck": "正在检查聊天 …",
+    "prepHistory": "正在为 Claude 准备之前的对话 …",
+    "prepReady": "已就绪：Claude 会随你的下一条消息收到之前的对话。",
     "exporting": "正在为另一个账户保存此会话的 {n} 个成果物和文件 …",
     "importing": "正在从另一个账户恢复成果物和文件 …",
     "restored": "已从另一个账户恢复 {a} 个成果物和 {f} 个文件 – 新链接已标注在对话中。",
@@ -388,6 +418,9 @@ const STRINGS = {
     "removeYes": "移除",
     "cancel": "取消",
     "removed": "已移除「{name}」。",
+    "prepCheck": "正在檢查聊天 …",
+    "prepHistory": "正在為 Claude 準備先前的對話 …",
+    "prepReady": "已就緒：Claude 會隨你的下一則訊息收到先前的對話。",
     "exporting": "正在為另一個帳戶儲存此工作階段的 {n} 個成品與檔案 …",
     "importing": "正在從另一個帳戶還原成品與檔案 …",
     "restored": "已從另一個帳戶還原 {a} 個成品與 {f} 個檔案 – 新連結已標註在對話中。",
@@ -425,6 +458,9 @@ const STRINGS = {
     "removeYes": "हटाएँ",
     "cancel": "रद्द करें",
     "removed": "“{name}” हटा दिया गया।",
+    "prepCheck": "चैट की जाँच हो रही है …",
+    "prepHistory": "Claude के लिए पिछली बातचीत तैयार की जा रही है …",
+    "prepReady": "तैयार: आपके अगले संदेश के साथ Claude को पिछली बातचीत मिलेगी।",
     "exporting": "इस सत्र की {n} आर्टिफ़ैक्ट और फ़ाइलें दूसरे खाते के लिए सहेजी जा रही हैं …",
     "importing": "दूसरे खाते से आर्टिफ़ैक्ट और फ़ाइलें पुनर्स्थापित की जा रही हैं …",
     "restored": "दूसरे खाते से {a} आर्टिफ़ैक्ट और {f} फ़ाइलें पुनर्स्थापित की गईं – नए लिंक चैट में दर्ज हैं।",
@@ -462,6 +498,9 @@ const STRINGS = {
     "removeYes": "Hapus",
     "cancel": "Batal",
     "removed": "“{name}” dihapus.",
+    "prepCheck": "Memeriksa chat …",
+    "prepHistory": "Menyiapkan percakapan sebelumnya untuk Claude …",
+    "prepReady": "Siap: Claude akan menerima percakapan sebelumnya bersama pesan Anda berikutnya.",
     "exporting": "Menyimpan {n} artefak dan file sesi ini untuk akun lain …",
     "importing": "Memulihkan artefak dan file dari akun lain …",
     "restored": "{a} artefak dan {f} file dipulihkan dari akun lain – tautan baru dicatat di chat.",
@@ -499,6 +538,9 @@ const STRINGS = {
     "removeYes": "Verwijderen",
     "cancel": "Annuleren",
     "removed": "“{name}” verwijderd.",
+    "prepCheck": "Chat wordt gecontroleerd …",
+    "prepHistory": "Eerder gesprek wordt voorbereid voor Claude …",
+    "prepReady": "Klaar: Claude krijgt het eerdere gesprek bij je volgende bericht.",
     "exporting": "{n} artefacten en bestanden van deze sessie opslaan voor het andere account …",
     "importing": "Artefacten en bestanden uit het andere account herstellen …",
     "restored": "{a} artefacten en {f} bestanden hersteld uit het andere account – de nieuwe links staan in de chat.",
@@ -536,6 +578,9 @@ const STRINGS = {
     "removeYes": "Usuń",
     "cancel": "Anuluj",
     "removed": "Usunięto „{name}”.",
+    "prepCheck": "Sprawdzanie czatu …",
+    "prepHistory": "Przygotowywanie wcześniejszej rozmowy dla Claude …",
+    "prepReady": "Gotowe: Claude otrzyma wcześniejszą rozmowę z następną wiadomością.",
     "exporting": "Zapisywanie {n} artefaktów i plików tej sesji dla drugiego konta …",
     "importing": "Przywracanie artefaktów i plików z drugiego konta …",
     "restored": "Przywrócono {a} artefaktów i {f} plików z drugiego konta – nowe linki są zapisane w czacie.",
@@ -573,6 +618,9 @@ const STRINGS = {
     "removeYes": "Удалить",
     "cancel": "Отмена",
     "removed": "«{name}» удалён.",
+    "prepCheck": "Проверка чата …",
+    "prepHistory": "Подготовка предыдущей беседы для Claude …",
+    "prepReady": "Готово: Claude получит предыдущую беседу вместе с вашим следующим сообщением.",
     "exporting": "Сохранение {n} артефактов и файлов этой сессии для другого аккаунта …",
     "importing": "Восстановление артефактов и файлов из другого аккаунта …",
     "restored": "Восстановлено артефактов: {a}, файлов: {f} из другого аккаунта – новые ссылки отмечены в чате.",
@@ -610,6 +658,9 @@ const STRINGS = {
     "removeYes": "Kaldır",
     "cancel": "İptal",
     "removed": "“{name}” kaldırıldı.",
+    "prepCheck": "Sohbet kontrol ediliyor …",
+    "prepHistory": "Önceki konuşma Claude için hazırlanıyor …",
+    "prepReady": "Hazır: Claude önceki konuşmayı bir sonraki mesajınızla birlikte alacak.",
     "exporting": "Bu oturumdaki {n} yapıt ve dosya diğer hesap için kaydediliyor …",
     "importing": "Yapıtlar ve dosyalar diğer hesaptan geri yükleniyor …",
     "restored": "Diğer hesaptan {a} yapıt ve {f} dosya geri yüklendi – yeni bağlantılar sohbette belirtildi.",
@@ -647,6 +698,9 @@ const STRINGS = {
     "removeYes": "Видалити",
     "cancel": "Скасувати",
     "removed": "«{name}» видалено.",
+    "prepCheck": "Перевірка чату …",
+    "prepHistory": "Підготовка попередньої розмови для Claude …",
+    "prepReady": "Готово: Claude отримає попередню розмову разом із вашим наступним повідомленням.",
     "exporting": "Збереження {n} артефактів і файлів цієї сесії для іншого облікового запису …",
     "importing": "Відновлення артефактів і файлів з іншого облікового запису …",
     "restored": "Відновлено {a} артефактів і {f} файлів з іншого облікового запису – нові посилання позначено в чаті.",
@@ -744,11 +798,15 @@ async function watchForFailure($: Engine, locale: string): Promise<void> {
     if (p.error && (p.ageSeconds ?? 999) < 30) {
       lastLaunchAt = 0
       await update($, status, () => tr(locale, 'startFailed', { code: 1, detail: String(p.error).slice(0, 200) }))
+      await stopProgress($)
       await refresh($)
     }
   } catch {
     // no answer: leave the message as it is
   }
+  // still here long after: nothing is restarting, so the bar must not claim it
+  await $.clock.sleep(45000)
+  await update($, progress, () => null)
 }
 
 // Removes a saved account that is not active (after the person confirmed it in the list).
@@ -775,7 +833,7 @@ type Copy = { slug: string; url: string; version?: string }
 // while a copy still has to be made (`pendingFor`) or brought up to date (`updateFor`).
 type Family = { title: string; copies: Record<string, Copy>; saved?: string; pendingFor?: string; updateFor?: string; error?: string }
 type Ledger = { v: 1; artifacts: Family[]; files: { path: string; sentTo: string[] }[] }
-type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean; title?: string }
+type CarryStatus = { phase?: string; target?: string; dir?: string; from?: string; to?: string; isTarget?: boolean; catchup?: boolean; title?: string }
 
 // The title of a session moved here. Claude Code does not read titles a conversation got under
 // another account, so Remote Control would name it "Chat on <PC>" or after its next message.
@@ -801,6 +859,13 @@ async function lookUpTitle($: Engine): Promise<string | undefined> {
 
 async function carry($: Engine, args: string[]) {
   return script($, ['carry', ...args])
+}
+
+async function showProgress($: Engine, key: Key, value?: number, max?: number, vars?: Record<string, string | number>) {
+  const { locale } = await read($, accounts)
+  const label = tr(locale, key, vars)
+  await update($, status, () => label)
+  await update($, progress, () => ({ label, value: value ?? -1, max: max ?? 0 }))
 }
 
 async function carryStatus($: Engine, sid: string): Promise<CarryStatus> {
@@ -874,9 +939,11 @@ async function readArtifact($: Engine, ref: string): Promise<ReadArtifact> {
 
 // Saves what only this account can open, for the account `to`. Never throws: whatever fails is
 // noted in the ledger and the switch goes ahead.
-async function exportCarry($: Engine, dir: string, from: string, to: string, scan: Scan): Promise<void> {
+async function exportCarry($: Engine, dir: string, from: string, to: string, scan: Scan, step: (done: number) => Promise<void>): Promise<void> {
   const ledger = await loadLedger($, dir)
+  let done = 0
   for (const ref of scan.artifacts) {
+    await step(done++)
     const key = ref.startsWith('slug:') ? ref.slice(5) : ref
     let fam = ledger.artifacts.find(f => Object.values(f.copies).some(c => c.slug === key || c.url === key))
     try {
@@ -920,35 +987,92 @@ async function exportCarry($: Engine, dir: string, from: string, to: string, sca
   await saveLedger($, dir, ledger)
 }
 
-// "Transfer this session": carry what only this account can open, then switch - always switch
+// "Transfer this session": carry what only this account can open, then switch - always switch.
+// The bar above the prompt says what is going on, as saving many artifacts takes a while.
+let isTransferring = false
 async function transfer($: Engine, target: string): Promise<string> {
-  const d = await read($, accounts)
+  if (isTransferring) return read($, status)
+  isTransferring = true
   try {
-    const sid = await $.session.id()
-    const { transcriptPath } = await $.session.info()
-    let scan: Scan = { artifacts: [], files: [] }
-    if (transcriptPath) {
-      const r = await carry($, ['scan', transcriptPath])
-      const p = JSON.parse(r.stdout.trim() || '{}')
-      scan = {
-        artifacts: ([] as unknown[]).concat(p.artifacts ?? []).map(String),
-        files: ([] as unknown[]).concat(p.files ?? []).map(String),
+    await update($, open, () => false)
+    await showProgress($, 'prepCheck')
+    try {
+      const sid = await $.session.id()
+      const { transcriptPath } = await $.session.info()
+      let scan: Scan = { artifacts: [], files: [] }
+      if (transcriptPath) {
+        const r = await carry($, ['scan', transcriptPath])
+        const p = JSON.parse(r.stdout.trim() || '{}')
+        scan = {
+          artifacts: ([] as unknown[]).concat(p.artifacts ?? []).map(String),
+          files: ([] as unknown[]).concat(p.files ?? []).map(String),
+        }
       }
-    }
-    // begun even with nothing to carry: the new account's Claude is told about the move either way
-    const b = await carry($, ['begin', sid, target])
-    const st = await carryStatus($, sid)
-    if (b.exitCode === 0 && st.dir && st.from && st.to) {
-      if (scan.artifacts.length || scan.files.length) {
-        await update($, status, () => tr(d.locale, 'exporting', { n: scan.artifacts.length + scan.files.length }))
-        await exportCarry($, st.dir, st.from, st.to, scan)
+      // begun even with nothing to carry: Claude is given the earlier conversation either way
+      const b = await carry($, ['begin', sid, target])
+      const st = await carryStatus($, sid)
+      if (b.exitCode === 0 && st.dir && st.from && st.to) {
+        const n = scan.artifacts.length + scan.files.length
+        if (n) await exportCarry($, st.dir, st.from, st.to, scan, i => showProgress($, 'exporting', i, scan.artifacts.length, { n }))
+        await carry($, ['set', sid, 'exported'])
       }
-      await carry($, ['set', sid, 'exported'])
+    } catch {
+      // the carry-over is a bonus: the session itself always moves
     }
-  } catch {
-    // the carry-over is a bonus: the session itself always moves
+    await showProgress($, 'restarting')
+    const msg = await launch($, 'transfer', target)
+    if (!lastLaunchAt) await stopProgress($) // it did not start: say why in the account list
+    return msg
+  } finally {
+    isTransferring = false
   }
-  return launch($, 'transfer', target)
+}
+
+// the bar goes, and the account list opens with the reason
+async function stopProgress($: Engine): Promise<void> {
+  if ((await read($, progress)) === null) return
+  await update($, progress, () => null)
+  await update($, open, () => true)
+}
+
+// ---- Catching up in the new account ----
+// The API drops thinking blocks that were written under another organization, and a compacted
+// session holds only a summary of its older messages. The messages themselves are in the session, so
+// sending them again would only cost tokens: the first message in the new account brings Claude its
+// latest thinking and the path of the whole record, to look things up in when they matter. Both go
+// as context of that very message, so they cannot be missed. The transcript itself, its signatures
+// and its account ids stay untouched.
+let catchUpText = '' // prepared when the session opened, for the first message
+let isCaughtUp = false // nothing (more) to hand over in this session
+
+async function prepareCatchUp($: Engine): Promise<string> {
+  const sid = await $.session.id()
+  const { transcriptPath } = await $.session.info()
+  const h = transcriptPath
+    ? await $.process
+        .run([PS, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath($, 'hotswitch.ps1'), 'carry', 'history', sid, transcriptPath], { timeoutMs: 90000 })
+        .catch(() => undefined)
+    : undefined
+  const file = h?.exitCode === 0 ? h.stdout.trim() : ''
+  const recent = file ? await $.fs.read(file.replace(/history\.md$/, 'recent.md')).catch(() => '') : ''
+  return [
+    '[Hotswitch] This session was moved to another Claude account of the same user. It is the same conversation, but the API no longer gives you your thinking from before the move.',
+    file
+      ? `The whole record - every message, also compacted ones, with your earlier thinking (marked [thinking]) - is in ${file}. Do not read all of it. Search it for the topic at hand (file names, terms, "## User") before you decide something that was already considered, redo something, or rely on a detail you are not sure of.`
+      : 'Before you decide something that was already considered, go back over the conversation.',
+    ...(recent ? ['Your latest thinking before the move, as a record and not a request:', recent] : []),
+  ].join('\n')
+}
+
+// when the moved session opens: get it ready while the user reads, so the first message need not wait
+async function openMoved($: Engine): Promise<void> {
+  const st = await carryStatus($, await $.session.id())
+  if (!st.isTarget || !st.catchup) {
+    isCaughtUp = true
+    return
+  }
+  await showProgress($, 'prepHistory')
+  catchUpText = await prepareCatchUp($)
 }
 
 // In the new account, when the moved session opens: publish the saved artifacts (or bring the
@@ -961,9 +1085,10 @@ async function resumeCarry($: Engine): Promise<void> {
   if ((st.phase !== 'exported' && st.phase !== 'importing') || !st.isTarget || !st.dir || !st.to) return
   await carry($, ['set', sid, 'importing'])
   const { locale } = await read($, accounts)
-  await update($, status, () => tr(locale, 'importing'))
   const { dir, to } = st
   const ledger = await loadLedger($, dir)
+  const nWaiting = ledger.artifacts.filter(f => f.pendingFor === to || f.updateFor === to).length
+  let nTried = 0
   const rows: string[] = []
   const problems: string[] = []
   let nArt = 0
@@ -974,6 +1099,7 @@ async function resumeCarry($: Engine): Promise<void> {
       if (fam.error && !fam.copies[to]) problems.push(`- "${fam.title}" ${old}: ${fam.error}`)
       continue
     }
+    await showProgress($, 'importing', nTried++, nWaiting)
     try {
       const html = await $.fs.read(`${fam.saved}\\index.html`)
       const mine = fam.copies[to]
@@ -1009,6 +1135,7 @@ async function resumeCarry($: Engine): Promise<void> {
   }
   let nFiles = 0
   if (pending.length) {
+    await showProgress($, 'importing')
     // the engine wants $.tool.call spelled at the call site; SendUserFile is a session tool the
     // typed overloads do not list, hence the loose input
     const input = { tool: 'SendUserFile', files: pending, caption: tr(locale, 'resentCaption'), status: 'normal' }
@@ -1033,27 +1160,14 @@ async function resumeCarry($: Engine): Promise<void> {
   }
   await saveLedger($, dir, ledger)
   await carry($, ['set', sid, 'done'])
-  // The API drops thinking blocks that were written under another organization, and a compacted
-  // session holds only a summary of its older messages. So Claude gets the whole conversation with
-  // its readable thinking as a file and is told to catch up from it. The transcript itself, its
-  // signatures and its account ids stay untouched.
-  const { transcriptPath } = await $.session.info()
-  const h = transcriptPath
-    ? await $.process
-        .run([PS, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath($, 'hotswitch.ps1'), 'carry', 'history', sid, transcriptPath], { timeoutMs: 90000 })
-        .catch(() => undefined)
-    : undefined
-  const historyFile = h?.exitCode === 0 ? h.stdout.trim() : ''
-  const text = [
-    '[Hotswitch] This session was moved to another Claude account of the same user. It is the same conversation, but the API no longer gives you your thinking from before the move.',
-    historyFile
-      ? `Before you continue, catch up once: the whole conversation with your earlier thinking (marked [thinking]), including what was compacted, is in ${historyFile}. It can be long: read the latest part first, then search it for the topic at hand.`
-      : 'Before you continue, go back over the conversation once.',
-    'Look for what the user asked for, corrected and ruled out, what was decided and why, and what failed. Check the current state of the files instead of guessing.',
-    ...(rows.length ? ['The artifacts were published again here (or brought up to date); use these links from now on:', ...rows] : []),
-    ...(problems.length ? ['Not carried over:', ...problems] : []),
-  ].join('\n')
-  await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } }).catch(() => undefined)
+  if (rows.length || problems.length) {
+    const text = [
+      '[Hotswitch] This session was moved to another Claude account.',
+      ...(rows.length ? ['Its artifacts were published again here (or brought up to date); use these links from now on:', ...rows] : []),
+      ...(problems.length ? ['Not carried over:', ...problems] : []),
+    ].join('\n')
+    await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } }).catch(() => undefined)
+  }
   await update($, status, () => (nArt || nFiles ? tr(locale, 'restored', { a: nArt, f: nFiles }) : ''))
 }
 
@@ -1098,15 +1212,51 @@ export const register: Register = on => {
     await update($, status, () => '')
     await update($, open, () => false)
     await update($, confirmRemove, () => '')
+    await update($, progress, () => null)
     void identify($).catch(() => undefined)
     titleLookup = lookUpTitle($).catch(() => undefined)
     // a restore that fails part way says so instead of showing "restoring …" forever; its ledger
     // and phase stay, so it picks up again the next time the session opens
-    void resumeCarry($).catch(async (err: unknown) => {
-      const { locale } = await read($, accounts)
-      await update($, status, () => tr(locale, 'startFailed', { code: 1, detail: String(err).slice(0, 200) }))
-    })
+    void (async () => {
+      await openMoved($).catch(() => undefined) // the first message prepares it itself then
+      try {
+        await resumeCarry($)
+        // stays until the first message takes it along
+        if (catchUpText && !isCaughtUp) await showProgress($, 'prepReady', 1, 1)
+        else await update($, progress, () => null)
+      } catch (err) {
+        const { locale } = await read($, accounts)
+        await update($, status, () => tr(locale, 'startFailed', { code: 1, detail: String(err).slice(0, 200) }))
+        await stopProgress($)
+      }
+    })().catch(() => undefined)
     return started
+  })
+
+  // The first message in the new account takes the earlier conversation along. If it is sent before
+  // that is ready, it is prepared right here and the message waits: the time a hook spends in
+  // calls does not count against its budget, waiting for another task's promise would.
+  on('prompt.submit', async ($, e, next) => {
+    if (isCaughtUp) return next(e)
+    const sid = await $.session.id()
+    if (!catchUpText) {
+      const st = await carryStatus($, sid)
+      if (!st.isTarget || !st.catchup) {
+        isCaughtUp = true
+        return next(e)
+      }
+      await showProgress($, 'prepHistory')
+      catchUpText = await prepareCatchUp($)
+    }
+    const r = await next({ ...e, context: [...(e.context ?? []), catchUpText] })
+    // a command may answer without asking Claude, and a dropped message never arrived: keep it then
+    if (r.drop === undefined && !e.command) {
+      isCaughtUp = true
+      catchUpText = ''
+      await carry($, ['set', sid, 'caught-up'])
+      if ((await read($, progress))?.label !== undefined) await update($, progress, () => null)
+    }
+    return r
   })
 
   // a moved session's first message after each load: give it back its title (see titleLookup)
@@ -1187,9 +1337,31 @@ export const register: Register = on => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     const below = await next(e)
     if (e.props.hasSurvey) return below
-    if (!(await read($, open))) return below
+    const { Box, Text, Button, Progress } = $.ui.resolve(e)
+    const p = await read($, progress)
+    const isOpen = await read($, open)
+    if (!p && !isOpen) return below
+    const bar = !p ? undefined : (
+      <Box key="transfer-progress" flexDirection="column" paddingX={1}>
+        {p.max > 0 && p.value >= p.max ? (
+          <Text><Text color="claude" bold>✓ </Text>{p.label}</Text>
+        ) : p.max > 0 ? (
+          <Progress label={p.label} value={p.value} max={p.max} valueText={`${p.value} / ${p.max}`} color="claude" />
+        ) : (
+          <Progress label={p.label} color="claude" />
+        )}
+      </Box>
+    )
+    if (!isOpen) {
+      if (!bar) return below
+      return below ? (
+        <Box flexDirection="column" gap={1}>
+          {bar}
+          {below}
+        </Box>
+      ) : bar
+    }
 
-    const { Box, Text, Button } = $.ui.resolve(e)
     const d = await read($, accounts)
     const msg = await read($, status)
     const me = await read($, who)
@@ -1250,9 +1422,10 @@ export const register: Register = on => {
       </Box>
     )
 
-    return below ? (
+    return below || bar ? (
       // no width/size props here: the engine's own drawing may not sit under a sized Box
       <Box flexDirection="column" gap={1}>
+        {bar}
         {row}
         {below}
       </Box>
