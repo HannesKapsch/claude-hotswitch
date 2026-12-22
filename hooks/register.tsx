@@ -55,7 +55,6 @@ const STRINGS = {
     "removeYes": "Remove",
     "cancel": "Cancel",
     "removed": "“{name}” removed.",
-    "handoff": "Claude is writing a handoff note, then the account switches. Press Transfer again to switch without it.",
     "exporting": "Saving {n} artifacts and files of this session for the other account …",
     "importing": "Restoring artifacts and files from the other account …",
     "restored": "Restored {a} artifacts and {f} files from the other account – the new links are noted in the chat.",
@@ -93,7 +92,6 @@ const STRINGS = {
     "removeYes": "Entfernen",
     "cancel": "Abbrechen",
     "removed": "„{name}“ entfernt.",
-    "handoff": "Claude schreibt noch eine Übergabe, danach wechselt das Konto. Erneut auf „Mitnehmen“ klicken, um ohne sie zu wechseln.",
     "exporting": "{n} Artefakte und Dateien dieser Sitzung werden für das andere Konto gespeichert …",
     "importing": "Artefakte und Dateien aus dem anderen Konto werden wiederhergestellt …",
     "restored": "{a} Artefakte und {f} Dateien aus dem anderen Konto wiederhergestellt – die neuen Links stehen im Chat.",
@@ -131,7 +129,6 @@ const STRINGS = {
     "removeYes": "Retirer",
     "cancel": "Annuler",
     "removed": "« {name} » retiré.",
-    "handoff": "Claude rédige une note de passation, puis le compte change. Cliquez à nouveau sur le transfert pour changer sans elle.",
     "exporting": "Enregistrement de {n} artefacts et fichiers de cette session pour l'autre compte …",
     "importing": "Restauration des artefacts et fichiers de l'autre compte …",
     "restored": "{a} artefacts et {f} fichiers restaurés depuis l'autre compte – les nouveaux liens sont indiqués dans la conversation.",
@@ -169,7 +166,6 @@ const STRINGS = {
     "removeYes": "Quitar",
     "cancel": "Cancelar",
     "removed": "«{name}» quitada.",
-    "handoff": "Claude está escribiendo una nota de traspaso; después cambia la cuenta. Pulsa transferir otra vez para cambiar sin ella.",
     "exporting": "Guardando {n} artefactos y archivos de esta sesión para la otra cuenta …",
     "importing": "Restaurando artefactos y archivos de la otra cuenta …",
     "restored": "Se restauraron {a} artefactos y {f} archivos de la otra cuenta – los nuevos enlaces se indican en el chat.",
@@ -207,7 +203,6 @@ const STRINGS = {
     "removeYes": "Rimuovi",
     "cancel": "Annulla",
     "removed": "«{name}» rimosso.",
-    "handoff": "Claude sta scrivendo una nota di passaggio, poi cambia l'account. Premi di nuovo il trasferimento per cambiare senza.",
     "exporting": "Salvataggio di {n} artefatti e file di questa sessione per l'altro account …",
     "importing": "Ripristino di artefatti e file dall'altro account …",
     "restored": "Ripristinati {a} artefatti e {f} file dall'altro account – i nuovi link sono indicati nella chat.",
@@ -245,7 +240,6 @@ const STRINGS = {
     "removeYes": "Remover",
     "cancel": "Cancelar",
     "removed": "“{name}” removida.",
-    "handoff": "O Claude está escrevendo uma nota de passagem; depois a conta muda. Clique em transferir de novo para mudar sem ela.",
     "exporting": "Salvando {n} artefatos e arquivos desta sessão para a outra conta …",
     "importing": "Restaurando artefatos e arquivos da outra conta …",
     "restored": "{a} artefatos e {f} arquivos restaurados da outra conta – os novos links estão indicados no chat.",
@@ -283,7 +277,6 @@ const STRINGS = {
     "removeYes": "削除",
     "cancel": "キャンセル",
     "removed": "「{name}」を削除しました。",
-    "handoff": "Claude が引き継ぎメモを書いています。完了後にアカウントが切り替わります。メモなしで切り替えるには、もう一度転送を押してください。",
     "exporting": "このセッションの成果物とファイル {n} 件を、もう一方のアカウント用に保存しています …",
     "importing": "もう一方のアカウントから成果物とファイルを復元しています …",
     "restored": "もう一方のアカウントから成果物 {a} 件とファイル {f} 件を復元しました – 新しいリンクはチャットに記載しています。",
@@ -321,7 +314,6 @@ const STRINGS = {
     "removeYes": "삭제",
     "cancel": "취소",
     "removed": "“{name}”을(를) 삭제했습니다.",
-    "handoff": "Claude가 인계 메모를 작성 중이며, 끝나면 계정이 전환됩니다. 메모 없이 전환하려면 전송을 다시 누르세요.",
     "exporting": "이 세션의 아티팩트와 파일 {n}개를 다른 계정용으로 저장하는 중 …",
     "importing": "다른 계정의 아티팩트와 파일을 복원하는 중 …",
     "restored": "다른 계정에서 아티팩트 {a}개와 파일 {f}개를 복원했습니다 – 새 링크는 채팅에 표시되어 있습니다.",
@@ -359,7 +351,6 @@ const STRINGS = {
     "removeYes": "移除",
     "cancel": "取消",
     "removed": "已移除“{name}”。",
-    "handoff": "Claude 正在撰写交接说明，完成后将切换账户。再次点击转移可跳过说明直接切换。",
     "exporting": "正在为另一个账户保存此会话的 {n} 个成果物和文件 …",
     "importing": "正在从另一个账户恢复成果物和文件 …",
     "restored": "已从另一个账户恢复 {a} 个成果物和 {f} 个文件 – 新链接已标注在对话中。",
@@ -397,7 +388,6 @@ const STRINGS = {
     "removeYes": "移除",
     "cancel": "取消",
     "removed": "已移除「{name}」。",
-    "handoff": "Claude 正在撰寫交接說明，完成後將切換帳號。再按一次轉移可略過說明直接切換。",
     "exporting": "正在為另一個帳戶儲存此工作階段的 {n} 個成品與檔案 …",
     "importing": "正在從另一個帳戶還原成品與檔案 …",
     "restored": "已從另一個帳戶還原 {a} 個成品與 {f} 個檔案 – 新連結已標註在對話中。",
@@ -435,7 +425,6 @@ const STRINGS = {
     "removeYes": "हटाएँ",
     "cancel": "रद्द करें",
     "removed": "“{name}” हटा दिया गया।",
-    "handoff": "Claude हैंडओवर नोट लिख रहा है, उसके बाद खाता बदलेगा। इसके बिना बदलने के लिए ट्रांसफ़र फिर से दबाएँ।",
     "exporting": "इस सत्र की {n} आर्टिफ़ैक्ट और फ़ाइलें दूसरे खाते के लिए सहेजी जा रही हैं …",
     "importing": "दूसरे खाते से आर्टिफ़ैक्ट और फ़ाइलें पुनर्स्थापित की जा रही हैं …",
     "restored": "दूसरे खाते से {a} आर्टिफ़ैक्ट और {f} फ़ाइलें पुनर्स्थापित की गईं – नए लिंक चैट में दर्ज हैं।",
@@ -473,7 +462,6 @@ const STRINGS = {
     "removeYes": "Hapus",
     "cancel": "Batal",
     "removed": "“{name}” dihapus.",
-    "handoff": "Claude sedang menulis catatan serah terima, lalu akun akan berganti. Tekan transfer lagi untuk berganti tanpa catatan.",
     "exporting": "Menyimpan {n} artefak dan file sesi ini untuk akun lain …",
     "importing": "Memulihkan artefak dan file dari akun lain …",
     "restored": "{a} artefak dan {f} file dipulihkan dari akun lain – tautan baru dicatat di chat.",
@@ -511,7 +499,6 @@ const STRINGS = {
     "removeYes": "Verwijderen",
     "cancel": "Annuleren",
     "removed": "“{name}” verwijderd.",
-    "handoff": "Claude schrijft een overdrachtsnotitie, daarna wisselt het account. Klik nogmaals op overzetten om zonder notitie te wisselen.",
     "exporting": "{n} artefacten en bestanden van deze sessie opslaan voor het andere account …",
     "importing": "Artefacten en bestanden uit het andere account herstellen …",
     "restored": "{a} artefacten en {f} bestanden hersteld uit het andere account – de nieuwe links staan in de chat.",
@@ -549,7 +536,6 @@ const STRINGS = {
     "removeYes": "Usuń",
     "cancel": "Anuluj",
     "removed": "Usunięto „{name}”.",
-    "handoff": "Claude pisze notatkę przekazania, potem konto się zmieni. Kliknij przeniesienie ponownie, aby przełączyć bez niej.",
     "exporting": "Zapisywanie {n} artefaktów i plików tej sesji dla drugiego konta …",
     "importing": "Przywracanie artefaktów i plików z drugiego konta …",
     "restored": "Przywrócono {a} artefaktów i {f} plików z drugiego konta – nowe linki są zapisane w czacie.",
@@ -587,7 +573,6 @@ const STRINGS = {
     "removeYes": "Удалить",
     "cancel": "Отмена",
     "removed": "«{name}» удалён.",
-    "handoff": "Claude пишет заметку для передачи, затем аккаунт сменится. Нажмите перенос ещё раз, чтобы переключиться без неё.",
     "exporting": "Сохранение {n} артефактов и файлов этой сессии для другого аккаунта …",
     "importing": "Восстановление артефактов и файлов из другого аккаунта …",
     "restored": "Восстановлено артефактов: {a}, файлов: {f} из другого аккаунта – новые ссылки отмечены в чате.",
@@ -625,7 +610,6 @@ const STRINGS = {
     "removeYes": "Kaldır",
     "cancel": "İptal",
     "removed": "“{name}” kaldırıldı.",
-    "handoff": "Claude bir devir notu yazıyor, ardından hesap değişecek. Notsuz geçmek için aktarmaya tekrar basın.",
     "exporting": "Bu oturumdaki {n} yapıt ve dosya diğer hesap için kaydediliyor …",
     "importing": "Yapıtlar ve dosyalar diğer hesaptan geri yükleniyor …",
     "restored": "Diğer hesaptan {a} yapıt ve {f} dosya geri yüklendi – yeni bağlantılar sohbette belirtildi.",
@@ -663,7 +647,6 @@ const STRINGS = {
     "removeYes": "Видалити",
     "cancel": "Скасувати",
     "removed": "«{name}» видалено.",
-    "handoff": "Claude пише нотатку для передачі, потім акаунт зміниться. Натисніть перенесення ще раз, щоб перейти без неї.",
     "exporting": "Збереження {n} артефактів і файлів цієї сесії для іншого облікового запису …",
     "importing": "Відновлення артефактів і файлів з іншого облікового запису …",
     "restored": "Відновлено {a} артефактів і {f} файлів з іншого облікового запису – нові посилання позначено в чаті.",
@@ -747,7 +730,7 @@ async function launch($: Engine, action: string, name = ''): Promise<string> {
     ? tr(locale, 'restarting')
     : tr(locale, 'startFailed', { code: r.exitCode, detail: (r.stderr || r.stdout).slice(0, 200) })
   await update($, status, () => msg)
-  if (r.exitCode === 0) void watchForFailure($, locale).catch(() => undefined)
+  if (r.exitCode === 0) void watchForFailure($, locale)
   return msg
 }
 
@@ -937,69 +920,8 @@ async function exportCarry($: Engine, dir: string, from: string, to: string, sca
   await saveLedger($, dir, ledger)
 }
 
-// ---- Handoff note ----
-// Claude's thinking belongs to the organization it was written in: the API drops it for any other
-// account, and only the visible conversation comes along. That is not worked around here. Instead,
-// before the switch, Claude is asked - while it can still use its thinking - to write what matters
-// into the chat as an ordinary answer, which the other account reads like any other message.
-const HANDOFF_MARK = '[Hotswitch handoff]'
-const HANDOFF_MS = 240000
-const HANDOFF_PROMPT = [
-  HANDOFF_MARK + ' This session is about to continue under another Claude account of the same user. There, your earlier thinking is not available, only the visible conversation. Write a handoff note for yourself now, in the language of the conversation, so that the work continues at the same quality.',
-  'Cover, as far as it applies: the goal and what the user asked for, corrected or ruled out; the current state (done, verified, not verified); decisions and the reasons for them; approaches that failed and why; key facts such as files, commands, values and names; open questions and doubts; the next steps in order.',
-  'Be specific and leave out what is obvious from the last few messages. Never write down passwords, keys or tokens. Do not use tools, do not continue the task: answer with the note only.',
-].join('\n\n')
-
-let handoff: { turnId?: string; finish: (text: string) => void } | undefined
-let isTransferring = false
-let note = '' // the handoff note, while nothing was said since it was written
-
-async function writeHandoff($: Engine): Promise<void> {
-  if (note) return
-  if ((await $.session.turns()) === 0) return
-  // at the usage limit this account cannot answer any more: switch without a note (a reading whose
-  // window has been reset since does not count)
-  const { rateLimits } = await $.session.usage()
-  const now = await $.clock.now()
-  if (rateLimits.some(l => l.percentUsed >= 100 && !(l.resetsAt && Date.parse(l.resetsAt) <= now))) return
-  const { locale } = await read($, accounts)
-  const written = new Promise<string>(resolve => {
-    handoff = { finish: resolve }
-  })
-  try {
-    await update($, status, () => tr(locale, 'handoff'))
-    void $.prompt.submit({ text: HANDOFF_PROMPT, consent: 'Pressed "Transfer this session"' }).then(
-      r => {
-        if (r.drop !== undefined) handoff?.finish('')
-      },
-      () => handoff?.finish(''),
-    )
-    note = await Promise.race([written, $.clock.sleep(HANDOFF_MS).then(() => '')])
-    if (note) {
-      await $.clock.sleep(1500) // let the transcript reach the disk before Claude is closed
-    }
-  } finally {
-    handoff = undefined
-  }
-}
-
-// "Transfer this session": handoff note, then carry what only this account can open, then switch -
-// always switch. Pressed again while the note is being written, it switches without waiting for it.
+// "Transfer this session": carry what only this account can open, then switch - always switch
 async function transfer($: Engine, target: string): Promise<string> {
-  if (isTransferring) {
-    handoff?.finish('')
-    return read($, status)
-  }
-  isTransferring = true
-  try {
-    await writeHandoff($).catch(() => undefined)
-    return await carryAndSwitch($, target)
-  } finally {
-    isTransferring = false
-  }
-}
-
-async function carryAndSwitch($: Engine, target: string): Promise<string> {
   const d = await read($, accounts)
   try {
     const sid = await $.session.id()
@@ -1013,16 +935,14 @@ async function carryAndSwitch($: Engine, target: string): Promise<string> {
         files: ([] as unknown[]).concat(p.files ?? []).map(String),
       }
     }
-    const b = await carry($, ['begin', sid, target])
-    const st = await carryStatus($, sid)
-    if (b.exitCode === 0 && st.dir && st.from && st.to) {
-      // also on disk, where it outlives a compaction; an empty file means there is no note this time
-      await $.fs.write(`${st.dir}\\handoff.md`, note)
-      if (scan.artifacts.length || scan.files.length) {
+    if (scan.artifacts.length || scan.files.length) {
+      const b = await carry($, ['begin', sid, target])
+      const st = await carryStatus($, sid)
+      if (b.exitCode === 0 && st.dir && st.from && st.to) {
         await update($, status, () => tr(d.locale, 'exporting', { n: scan.artifacts.length + scan.files.length }))
         await exportCarry($, st.dir, st.from, st.to, scan)
+        await carry($, ['set', sid, 'exported'])
       }
-      await carry($, ['set', sid, 'exported'])
     }
   } catch {
     // the carry-over is a bonus: the session itself always moves
@@ -1112,18 +1032,15 @@ async function resumeCarry($: Engine): Promise<void> {
   }
   await saveLedger($, dir, ledger)
   await carry($, ['set', sid, 'done'])
-  const handoffFile = `${dir}\\handoff.md`
-  const hasNote = (await $.fs.read(handoffFile).catch(() => '')).trim() !== ''
-  const text = [
-    '[Hotswitch] This session was moved to another Claude account. The thinking you wrote under the other account is not available here; the visible conversation is.',
-    hasNote
-      ? `Before you continue, read the handoff note you wrote for this: ${handoffFile} (it is also in the conversation above). Where it is short on detail, go back to the conversation and the files instead of guessing.`
-      : 'No handoff note could be written. Before you continue, go back over the conversation: what the user asked for, corrected and ruled out, what was decided and why, what failed. Check the state of the files instead of guessing.',
-    ...(rows.length ? ['Its artifacts were published again here (or brought up to date); use these links from now on:', ...rows] : []),
-    ...(problems.length ? ['Not carried over:', ...problems] : []),
-  ].join('\n')
-  await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } }).catch(() => undefined)
-  await update($, status, () => (nArt || nFiles ? tr(locale, 'restored', { a: nArt, f: nFiles }) : ''))
+  if (rows.length || problems.length) {
+    const note = [
+      '[Hotswitch] This session was moved to another Claude account. Its artifacts were published again here (or brought up to date); use these links from now on:',
+      ...rows,
+      ...(problems.length ? ['Not carried over:', ...problems] : []),
+    ].join('\n')
+    await $.session.append({ message: { type: 'user', content: [{ type: 'text', text: note }] } }).catch(() => undefined)
+  }
+  await update($, status, () => tr(locale, 'restored', { a: nArt, f: nFiles }))
 }
 
 function help(locale: string): string {
@@ -1150,7 +1067,7 @@ export const register: Register = on => {
     await update($, status, () => '')
     await update($, open, () => false)
     await update($, confirmRemove, () => '')
-    void identify($).catch(() => undefined)
+    void identify($)
     titleLookup = lookUpTitle($).catch(() => undefined)
     // a restore that fails part way says so instead of showing "restoring …" forever; its ledger
     // and phase stay, so it picks up again the next time the session opens
@@ -1172,22 +1089,6 @@ export const register: Register = on => {
     return title ? { ...r, sessionTitle: title } : r
   })
 
-  // follow the handoff note's own turn (see writeHandoff); any other turn makes an old note stale
-  on('turn.start', async ($, e, next) => {
-    const r = await next(e)
-    if (e.agentId !== undefined) return r
-    if (handoff && e.text.includes(HANDOFF_MARK)) handoff.turnId = e.turnId
-    else note = ''
-    return r
-  })
-  on('turn.complete', async ($, e, next) => {
-    const r = await next(e)
-    if (e.agentId === undefined && handoff?.turnId !== undefined && handoff.turnId === e.turnId) {
-      handoff.finish(e.reason === 'answer' ? e.answer.trim() : '')
-    }
-    return r
-  })
-
   on('command.run', { command: 'account' }, async ($, e) => {
     const [a = '', b = '', ...rest] = e.args.trim().split(/\s+/)
     const act = a.toLowerCase()
@@ -1198,7 +1099,7 @@ export const register: Register = on => {
       // toggles the account list above the prompt
       await update($, open, v => !v)
       const nowOpen = await read($, open)
-      if (nowOpen) void identify($).catch(() => undefined)
+      if (nowOpen) void identify($)
       return { text: tr(L, nowOpen ? 'shown' : 'hidden') }
     }
     if (act === 'list') {
@@ -1220,10 +1121,7 @@ export const register: Register = on => {
     const target = act === 'use' || isTransfer ? b : a
     if (!d.accounts.some(x => x.name === target)) return { text: tr(L, 'notFound', { name: target }) + '\n\n' + help(L) }
     if (target === d.active) return { text: tr(L, 'already', { name: target }) }
-    if (!isTransfer) return { text: await launch($, 'use', target) }
-    // not awaited: the handoff note is a turn of its own, which only starts once this command ends
-    void transfer($, target).catch(() => undefined)
-    return { text: tr(L, 'handoff') }
+    return { text: isTransfer ? await transfer($, target) : await launch($, 'use', target) }
   })
 
   // A small user icon in the footer under the prompt, at the right next to the mode labels:
@@ -1240,7 +1138,7 @@ export const register: Register = on => {
     const icon = (
       <Button key="account-icon" plain onPress={() => {
         void update($, open, v => !v)
-        void identify($).catch(() => undefined)
+        void identify($)
       }}>
         <Text color={isOpen ? 'claude' : 'text'}>{'\u{1F464}︎  ' + tr(locale, 'title')}</Text>
       </Button>
