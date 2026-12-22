@@ -1033,9 +1033,10 @@ async function resumeCarry($: Engine): Promise<void> {
   }
   await saveLedger($, dir, ledger)
   await carry($, ['set', sid, 'done'])
-  // Claude's thinking works only in the organization it was written in (the API drops it elsewhere),
-  // and a compacted session holds only a summary of its older messages. So Claude gets the whole
-  // visible conversation as a file and is told to catch up from it. It never contains thinking.
+  // The API drops thinking blocks that were written under another organization, and a compacted
+  // session holds only a summary of its older messages. So Claude gets the whole conversation with
+  // its readable thinking as a file and is told to catch up from it. The transcript itself, its
+  // signatures and its account ids stay untouched.
   const { transcriptPath } = await $.session.info()
   const h = transcriptPath
     ? await $.process
@@ -1044,9 +1045,9 @@ async function resumeCarry($: Engine): Promise<void> {
     : undefined
   const historyFile = h?.exitCode === 0 ? h.stdout.trim() : ''
   const text = [
-    '[Hotswitch] This session was moved to another Claude account of the same user. It is the same conversation, but the thinking from before the move is not available to you here.',
+    '[Hotswitch] This session was moved to another Claude account of the same user. It is the same conversation, but the API no longer gives you your thinking from before the move.',
     historyFile
-      ? `Before you continue, catch up once: the whole visible conversation, including what was compacted, is in ${historyFile} (it can be long: read the latest part first, then search it for the topic at hand).`
+      ? `Before you continue, catch up once: the whole conversation with your earlier thinking (marked [thinking]), including what was compacted, is in ${historyFile}. It can be long: read the latest part first, then search it for the topic at hand.`
       : 'Before you continue, go back over the conversation once.',
     'Look for what the user asked for, corrected and ruled out, what was decided and why, and what failed. Check the current state of the files instead of guessing.',
     ...(rows.length ? ['The artifacts were published again here (or brought up to date); use these links from now on:', ...rows] : []),

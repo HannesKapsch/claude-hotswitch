@@ -22,8 +22,8 @@ async function open($: any, on: any, status: object, historyWorks: boolean) {
 }
 const MOVED = { phase: 'exported', dir: 'D:\\carry', from: 'a', to: 'b', isTarget: true }
 
-test('Claude is told to catch up from the visible conversation', async ($, on) => {
-  expect(await open($, on, MOVED, true)).toMatch(/same conversation.*history\.md/)
+test('Claude is told to catch up from the file with its thinking', async ($, on) => {
+  expect(await open($, on, MOVED, true)).toMatch(/same conversation.*earlier thinking.*history\.md/)
 })
 
 test('without the file Claude is still told to catch up', async ($, on) => {

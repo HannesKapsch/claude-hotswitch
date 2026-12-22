@@ -249,19 +249,19 @@ $j2 = Get-Content $p2 -Raw | ConvertFrom-Json; $j2.PSObject.Properties.Remove('l
 Run use account2
 Check 'old profile: organization not removed' ((Login-Now) -eq 'tc2-B' -and (Cfg).lastActiveOrgUuid -eq $O.A)
 
-Write-Host '12b. the visible conversation as a file, without thinking'
+Write-Host '12b. the conversation as a file, with the readable thinking'
 $ht = Join-Path $T 'hist.jsonl'
 [IO.File]::WriteAllLines($ht, [string[]]@(
   '{"type":"user","timestamp":"t1","message":{"role":"user","content":"please fix the lamp<system-reminder>HIDDEN</system-reminder>"}}',
-  '{"type":"assistant","timestamp":"t2","message":{"content":[{"type":"thinking","thinking":"SECRETTHOUGHT","signature":"SIG"}]}}',
-  '{"type":"assistant","timestamp":"t3","message":{"content":[{"type":"thinking","thinking":"SECRETTHOUGHT","signature":"SIG"},{"type":"text","text":"the lamp is fixed"},{"type":"tool_use","name":"Read","input":{"file_path":"lamp.txt"}}]}}',
+  '{"type":"assistant","timestamp":"t2","message":{"content":[{"type":"thinking","thinking":"ATHOUGHT","signature":"SIG"}]}}',
+  '{"type":"assistant","timestamp":"t3","message":{"content":[{"type":"thinking","thinking":"ATHOUGHT","signature":"SIG"},{"type":"text","text":"the lamp is fixed"},{"type":"tool_use","name":"Read","input":{"file_path":"lamp.txt"}}]}}',
   '{"type":"user","message":{"content":[{"type":"tool_result","content":"TOOLOUTPUT","tool_use_id":"x"}]}}',
   '{"type":"user","isMeta":true,"message":{"content":"METALINE"}}'
 ), (New-Object Text.UTF8Encoding $false))
 Run5 carry history $cli $ht
 $hist = if ($code -eq 0) { [IO.File]::ReadAllText($out.Trim()) } else { '' }
 Check 'history: messages and tool calls'      ($hist -match 'please fix the lamp' -and $hist -match 'the lamp is fixed' -and $hist -match '- Read: lamp.txt')
-Check 'history: no thinking, no signature'    ($hist -and $hist -notmatch 'SECRETTHOUGHT|SIG')
+Check 'history: thinking kept, no signature'  ($hist -match '\[thinking\]\s+ATHOUGHT' -and $hist -notmatch 'SIG')
 Check 'history: no tool output or meta text'  ($hist -and $hist -notmatch 'TOOLOUTPUT|METALINE|HIDDEN')
 
 Write-Host '13. the log stays small'
