@@ -365,6 +365,8 @@ try {
       # The plugin has Claude export them under the old account and re-publish them under the
       # new one; these sub-actions only find them and keep track of the steps.
       #   carry scan   <transcript.jsonl>      -> {"artifacts":[links/slugs],"files":[local paths]}
+      #   carry history <session-id> <transcript.jsonl> -> writes the visible conversation (never
+      #                                           thinking or tool output) to history.md, prints its path
       #   carry begin  <session-id> <account>  -> starts an export to <account>, prints the folder
       #   carry status <session-id>            -> {"phase","dir","isTarget",...} or {}
       #   carry set    <session-id> <phase>    -> export | exported | importing | done
@@ -430,6 +432,45 @@ try {
             }
           }
           Out-Json ([ordered]@{ artifacts = @($arts); files = @($files) })
+        }
+        'history' {
+          $dir = Carry-Dir "$($Rest[0])"
+          $t = "$($Rest[1])"
+          if (-not ($t -like '*.jsonl') -or -not (Test-Path -LiteralPath $t -PathType Leaf)) { throw "No transcript at '$t'." }
+          New-Item -ItemType Directory -Force $dir | Out-Null
+          $sb = New-Object Text.StringBuilder
+          [void]$sb.AppendLine('# Visible conversation of this session, oldest first')
+          [void]$sb.AppendLine('Messages in full, tool calls as one line each. Thinking and tool output are left out.')
+          $blob = [regex]'"data"\s*:\s*"[A-Za-z0-9+/=]{200,}"'
+          foreach ($line in [IO.File]::ReadLines($t)) {
+            if (-not $line.Contains('"message"')) { continue }
+            if (-not ($line.Contains('"type":"text"') -or $line.Contains('"type":"tool_use"') -or $line.Contains('"content":"'))) { continue }
+            try { $j = $blob.Replace($line, '"data":""') | ConvertFrom-Json } catch { continue }
+            if ($j.type -notin 'user', 'assistant' -or $j.isSidechain -or $j.isMeta -or $j.isCompactSummary) { continue }
+            $parts = New-Object System.Collections.Generic.List[string]
+            $c = $j.message.content
+            if ($c -is [string]) { $parts.Add($c) }
+            else {
+              foreach ($b in @($c)) {
+                if ($b.type -eq 'text') { $parts.Add("$($b.text)") }
+                elseif ($b.type -eq 'image') { $parts.Add('(image)') }
+                elseif ($b.type -eq 'tool_use') {
+                  $what = ''
+                  foreach ($k in 'description', 'file_path', 'path', 'pattern', 'query', 'url', 'command') { if ($b.input.$k) { $what = "$($b.input.$k)"; break } }
+                  $what = ($what -replace '\s+', ' ').Trim()
+                  if ($what.Length -gt 160) { $what = $what.Substring(0, 160) + '...' }
+                  $parts.Add("- $($b.name): $what")
+                }
+              }
+            }
+            $text = [regex]::Replace(($parts -join "`n"), '(?s)<system-reminder[^>]*>.*?</system-reminder[^>]*>', '').Trim()
+            if (-not $text) { continue }
+            $who = if ($j.type -eq 'user') { 'User' } else { 'Claude' }
+            [void]$sb.AppendLine().AppendLine("## $who $($j.timestamp)").AppendLine($text)
+          }
+          $hf = Join-Path $dir 'history.md'
+          Write-TextFile $hf $sb.ToString()
+          Write-Output $hf
         }
         'begin' {
           $dir = Carry-Dir "$($Rest[0])"

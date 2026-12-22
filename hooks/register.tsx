@@ -730,7 +730,7 @@ async function launch($: Engine, action: string, name = ''): Promise<string> {
     ? tr(locale, 'restarting')
     : tr(locale, 'startFailed', { code: r.exitCode, detail: (r.stderr || r.stdout).slice(0, 200) })
   await update($, status, () => msg)
-  if (r.exitCode === 0) void watchForFailure($, locale)
+  if (r.exitCode === 0) void watchForFailure($, locale).catch(() => undefined)
   return msg
 }
 
@@ -935,14 +935,15 @@ async function transfer($: Engine, target: string): Promise<string> {
         files: ([] as unknown[]).concat(p.files ?? []).map(String),
       }
     }
-    if (scan.artifacts.length || scan.files.length) {
-      const b = await carry($, ['begin', sid, target])
-      const st = await carryStatus($, sid)
-      if (b.exitCode === 0 && st.dir && st.from && st.to) {
+    // begun even with nothing to carry: the new account's Claude is told about the move either way
+    const b = await carry($, ['begin', sid, target])
+    const st = await carryStatus($, sid)
+    if (b.exitCode === 0 && st.dir && st.from && st.to) {
+      if (scan.artifacts.length || scan.files.length) {
         await update($, status, () => tr(d.locale, 'exporting', { n: scan.artifacts.length + scan.files.length }))
         await exportCarry($, st.dir, st.from, st.to, scan)
-        await carry($, ['set', sid, 'exported'])
       }
+      await carry($, ['set', sid, 'exported'])
     }
   } catch {
     // the carry-over is a bonus: the session itself always moves
@@ -1032,15 +1033,27 @@ async function resumeCarry($: Engine): Promise<void> {
   }
   await saveLedger($, dir, ledger)
   await carry($, ['set', sid, 'done'])
-  if (rows.length || problems.length) {
-    const note = [
-      '[Hotswitch] This session was moved to another Claude account. Its artifacts were published again here (or brought up to date); use these links from now on:',
-      ...rows,
-      ...(problems.length ? ['Not carried over:', ...problems] : []),
-    ].join('\n')
-    await $.session.append({ message: { type: 'user', content: [{ type: 'text', text: note }] } }).catch(() => undefined)
-  }
-  await update($, status, () => tr(locale, 'restored', { a: nArt, f: nFiles }))
+  // Claude's thinking works only in the organization it was written in (the API drops it elsewhere),
+  // and a compacted session holds only a summary of its older messages. So Claude gets the whole
+  // visible conversation as a file and is told to catch up from it. It never contains thinking.
+  const { transcriptPath } = await $.session.info()
+  const h = transcriptPath
+    ? await $.process
+        .run([PS, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', scriptPath($, 'hotswitch.ps1'), 'carry', 'history', sid, transcriptPath], { timeoutMs: 90000 })
+        .catch(() => undefined)
+    : undefined
+  const historyFile = h?.exitCode === 0 ? h.stdout.trim() : ''
+  const text = [
+    '[Hotswitch] This session was moved to another Claude account of the same user. It is the same conversation, but the thinking from before the move is not available to you here.',
+    historyFile
+      ? `Before you continue, catch up once: the whole visible conversation, including what was compacted, is in ${historyFile} (it can be long: read the latest part first, then search it for the topic at hand).`
+      : 'Before you continue, go back over the conversation once.',
+    'Look for what the user asked for, corrected and ruled out, what was decided and why, and what failed. Check the current state of the files instead of guessing.',
+    ...(rows.length ? ['The artifacts were published again here (or brought up to date); use these links from now on:', ...rows] : []),
+    ...(problems.length ? ['Not carried over:', ...problems] : []),
+  ].join('\n')
+  await $.session.append({ message: { type: 'user', content: [{ type: 'text', text }] } }).catch(() => undefined)
+  await update($, status, () => (nArt || nFiles ? tr(locale, 'restored', { a: nArt, f: nFiles }) : ''))
 }
 
 function help(locale: string): string {
@@ -1067,7 +1080,7 @@ export const register: Register = on => {
     await update($, status, () => '')
     await update($, open, () => false)
     await update($, confirmRemove, () => '')
-    void identify($)
+    void identify($).catch(() => undefined)
     titleLookup = lookUpTitle($).catch(() => undefined)
     // a restore that fails part way says so instead of showing "restoring …" forever; its ledger
     // and phase stay, so it picks up again the next time the session opens
@@ -1099,7 +1112,7 @@ export const register: Register = on => {
       // toggles the account list above the prompt
       await update($, open, v => !v)
       const nowOpen = await read($, open)
-      if (nowOpen) void identify($)
+      if (nowOpen) void identify($).catch(() => undefined)
       return { text: tr(L, nowOpen ? 'shown' : 'hidden') }
     }
     if (act === 'list') {
@@ -1138,7 +1151,7 @@ export const register: Register = on => {
     const icon = (
       <Button key="account-icon" plain onPress={() => {
         void update($, open, v => !v)
-        void identify($)
+        void identify($).catch(() => undefined)
       }}>
         <Text color={isOpen ? 'claude' : 'text'}>{'\u{1F464}︎  ' + tr(locale, 'title')}</Text>
       </Button>

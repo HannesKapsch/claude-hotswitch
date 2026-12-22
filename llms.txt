@@ -16,4 +16,4 @@ Install: `/plugin install hotswitch --marketplace HannesKapsch/claude-hotswitch`
 - [scripts/hotswitch.ps1](https://github.com/HannesKapsch/claude-hotswitch/blob/main/scripts/hotswitch.ps1): saves and swaps the login (Network\Cookies + oauth entries in config.json), rollback, lock
 - [scripts/launch.ps1](https://github.com/HannesKapsch/claude-hotswitch/blob/main/scripts/launch.ps1): starts the switch detached via WMI
 - [scripts/whoami.ps1](https://github.com/HannesKapsch/claude-hotswitch/blob/main/scripts/whoami.ps1): reads the signed-in account name via UI Automation
-- [tests/run-tests.ps1](https://github.com/HannesKapsch/claude-hotswitch/blob/main/tests/run-tests.ps1): 75 checks on fake data
+- [tests/run-tests.ps1](https://github.com/HannesKapsch/claude-hotswitch/blob/main/tests/run-tests.ps1): 78 checks on fake data
