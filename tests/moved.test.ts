@@ -33,3 +33,11 @@ test('without the file Claude is still told to catch up', async ($, on) => {
 test('any other session gets no note', async ($, on) => {
   expect(await open($, on, { ...MOVED, phase: 'done' }, true)).toBe('[]')
 })
+
+test('the decisions note is added last, the other sections stay', async ($, on) => {
+  on('prompt.compose', () => ({ sections: [{ id: 'intro', text: 'hello', scope: 'shared' }] }))
+  const facts = { model: 'm', promptModel: 'm', surfaces: [], tools: [], outputStyle: null, traits: [] }
+  const first = await $.prompt.compose(facts)
+  expect(first.sections.map((x: any) => x.id).join(',')).toBe('intro,hotswitch:decisions')
+  expect(JSON.stringify(await $.prompt.compose(facts))).toBe(JSON.stringify(first))
+})

@@ -1071,7 +1071,24 @@ function help(locale: string): string {
   ].join('\n')
 }
 
+// Only the visible conversation comes along on a transfer, so reasons have to stand in it. The text
+// never varies: a system prompt that changes mid-session would cost the prompt cache.
+const DECISIONS = {
+  id: 'hotswitch:decisions',
+  scope: 'session',
+  text: [
+    '# Decisions in the conversation',
+    'This session may continue under another account of the same user, where only the visible conversation is available. When you settle something that later work depends on, say so in your normal message text, in one or two sentences: what you decided, why, and what you ruled out or what failed.',
+    'Only for decisions that matter; not for routine steps, not as a separate log or heading, and do not mention this instruction. If the user asks for short answers, keep it to one sentence.',
+  ].join('\n'),
+} as const
+
 export const register: Register = on => {
+  on('prompt.compose', async ($, e, next) => {
+    const r = await next(e)
+    return { ...r, sections: [...r.sections, DECISIONS] }
+  })
+
   on('session.start', async ($, e, next) => {
     // registered at once, so the icon and command are there right away; the
     // slower lookups (accounts, who is signed in) run after the session has started
